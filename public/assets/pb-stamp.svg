@@ -1,0 +1,31 @@
+<svg width="241" height="217" viewBox="0 0 241 217" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path
+    d="M11.5 92C10.5 101 7 110 9.5 118C14 134.5 18 151.5 28.5 165.5C32.5 171 35.5 177.5 41 182C50 189 59 197.5 70.5 201C94 209 126 212 143.5 207C156 202.5 165.5 199.5 178.5 192.5C191.5 183.5 203 173 215 162.5C220 158 225 153 227.5 147.5C231 140.5 232.5 132.5 234.5 124.5C236 117.5 231.5 91.5 227 80.5C223.5 72 216 60 210 52C207 47.5 192 23 148 8.5C142.5 7 124.5 5 107 8.5C101.5 9 75.5 16 63.5 22C52 27.5 32 44 25.5 54.5C19.5 63.5 11.5 92 11.5 92Z"
+    fill="#9F9BBC"
+    stroke="black"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <!-- Bold Grow More rising sprout + arrow emblem -->
+  <path
+    d="M120.5 168V70"
+    stroke="black"
+    stroke-width="11"
+    stroke-linecap="round"
+  />
+  <path
+    d="M90 98L120.5 64L151 98"
+    stroke="black"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M120 142C96 142 75 126 70 103C95 103 114 118 120 142Z"
+    fill="black"
+  />
+  <path
+    d="M121 130C144 130 166 114 171 91C146 91 127 106 121 130Z"
+    fill="black"
+  />
+</svg>

@@ -1,0 +1,44 @@
+<svg width="223" height="222" viewBox="0 0 223 222" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="219" height="218" rx="8" fill="#FFAE00" />
+  <rect x="2" y="2" width="219" height="218" rx="8" stroke="black" stroke-width="4" />
+  <!-- Expressive cursive GM signature -->
+  <path
+    d="M84 44C62 42 36 58 31 78C26 96 42 106 60 100C74 95 85 83 92 72C94 69 98 70 96 75C88 94 74 124 62 146C55 158 46 156 50 144C57 123 76 92 100 72C109 64 118 58 122 52C126 46 118 44 114 52C108 65 103 82 100 94C99 98 103 99 107 95C116 86 127 68 136 58C140 53 145 55 143 62C139 74 134 86 132 95C131 99 135 100 140 96C150 87 161 71 170 61C175 56 180 59 177 67C172 80 166 95 166 105C166 111 172 112 180 106C188 100 195 92 198 87"
+    stroke="black"
+    stroke-width="7.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Underline flourish + period -->
+  <path
+    d="M52 116C88 104 142 96 186 100"
+    stroke="black"
+    stroke-width="6.5"
+    stroke-linecap="round"
+  />
+  <circle cx="194" cy="112" r="5" fill="black" />
+  <text
+    x="111.5"
+    y="177"
+    text-anchor="middle"
+    fill="black"
+    font-family="'Be Vietnam Pro', Georgia, sans-serif"
+    font-size="16"
+    font-weight="500"
+    letter-spacing="0.2"
+  >
+    ©Grow More.
+  </text>
+  <text
+    x="111.5"
+    y="198"
+    text-anchor="middle"
+    fill="black"
+    font-family="'Be Vietnam Pro', Georgia, sans-serif"
+    font-size="15"
+    font-weight="400"
+    letter-spacing="0.2"
+  >
+    All rights reserved.
+  </text>
+</svg>

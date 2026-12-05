@@ -1,0 +1,32 @@
+:root {
+  /* Color Palette */
+  --color-black: #000000;
+  --color-ivory: #e4d9c7;
+  --color-ivory-muted: #e3d9c6;
+  --color-wisteria: #9f9bbc;
+  --color-purple: #6b549d;
+  --color-crimson: #d0464d;
+  --color-amber: #ffad02;
+  --color-white: #ffffff;
+
+  /* Typography Families */
+  --font-sans: 'Be Vietnam Pro', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', Times, serif;
+
+  /* Container & Grid */
+  --container-max: 2080px;
+  --gutter: 20px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-card-outer: 24px;
+  --radius-card-outer-lg: 30px;
+
+  /* Transitions */
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 0.2s ease-in-out;
+  --transition-base: 0.3s ease-in-out;
+}
