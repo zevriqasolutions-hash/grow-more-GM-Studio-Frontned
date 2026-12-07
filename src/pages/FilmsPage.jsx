@@ -46,7 +46,7 @@ function FilmArchiveCard({ film, index }) {
   );
 }
 
-export default function FilmsPage() {
+export default function FilmsPage({ title = 'Films' }) {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const hasMore = visibleCount < FILMS_ARCHIVE.length;
 
@@ -79,7 +79,7 @@ export default function FilmsPage() {
       <div className="container-pb subpage-wrap">
         <div className="pb-grid-12">
           <div className="pb-span-full" style={{ marginBottom: '40px' }}>
-            <h1 className="page-title-xl forced-condensed">Films</h1>
+            <h1 className="page-title-xl forced-condensed">{title}</h1>
           </div>
 
           <div className="pb-span-full">

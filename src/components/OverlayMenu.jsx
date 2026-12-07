@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { NAV_LINKS, SITE_INFO } from '../data/siteData';
-import { BrandMarkSvg, InstagramSvg, MailSvg, VimeoSvg } from './Icons';
+import { NAV_LINKS } from '../data/siteData';
+import { BrandMarkSvg } from './Icons';
+import SocialLinks from './SocialLinks';
 
 export default function OverlayMenu({ isOpen, onToggle, onClose }) {
   const location = useLocation();
@@ -54,41 +55,7 @@ export default function OverlayMenu({ isOpen, onToggle, onClose }) {
               <BrandMarkSvg className="overlay-brain-svg" />
             </Link>
 
-            <ul className="social-icons-list">
-              <li>
-                <a
-                  aria-label="Send us an email"
-                  className="social-icon-link"
-                  href={`mailto:${SITE_INFO.email}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MailSvg />
-                </a>
-              </li>
-              <li>
-                <a
-                  aria-label="Instagram"
-                  className="social-icon-link"
-                  href={SITE_INFO.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <InstagramSvg />
-                </a>
-              </li>
-              <li>
-                <a
-                  aria-label="Vimeo"
-                  className="social-icon-link"
-                  href={SITE_INFO.vimeo}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <VimeoSvg />
-                </a>
-              </li>
-            </ul>
+            <SocialLinks className="social-icons-list" />
           </div>
         </div>
       </div>

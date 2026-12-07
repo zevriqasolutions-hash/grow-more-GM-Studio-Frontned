@@ -68,6 +68,8 @@ export const PROJECTS = [
     vimeoId: '1136023145',
     director: 'Grow More',
     client: 'Riyadh Re',
+    description:
+      'A cinematic portrait of modern Riyadh blending sweeping architectural scale with intimate everyday rhythm.',
   },
   {
     slug: 'dgda-founding-day-25-dc-cut',
@@ -82,6 +84,8 @@ export const PROJECTS = [
     vimeoId: '1068565197',
     director: 'Grow More',
     client: 'Diriyah Gate Development Authority',
+    description:
+      'Celebrating Saudi heritage and Diriyah’s Founding Day legacy through rich period craft and evocative storytelling.',
   },
   {
     slug: 'red-sea-international-film-festival-2025',
@@ -96,6 +100,8 @@ export const PROJECTS = [
     vimeoId: '1135281667',
     director: 'Grow More',
     client: 'Red Sea International Film Festival',
+    description:
+      'Capturing the pulse of cinema in Jeddah—bringing filmmakers, voices, and visual culture together on the Red Sea.',
   },
   {
     slug: 'maaden-snd-2025',
@@ -110,6 +116,8 @@ export const PROJECTS = [
     vimeoId: '1125526635',
     director: 'Grow More',
     client: 'Maaden',
+    description:
+      'A Saudi National Day tribute honoring the people, grit, and natural wealth shaping the Kingdom’s future.',
   },
   {
     slug: 'manifesto',
@@ -120,6 +128,8 @@ export const PROJECTS = [
     imageUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-2.jpg',
     posterUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-2.jpg',
     isNews: true,
+    description:
+      'Same creative soul, sharper mindset—introducing our renewed vision for bold, enduring visual storytelling.',
   },
   {
     slug: 'goody-create-full-range',
@@ -134,6 +144,8 @@ export const PROJECTS = [
     vimeoId: '1098498526',
     director: 'Grow More',
     client: 'Goody',
+    description:
+      'A vibrant culinary campaign turning everyday kitchen moments into playful, sensory brand storytelling.',
   },
   {
     slug: 'new-murabba-snd',
@@ -148,6 +160,8 @@ export const PROJECTS = [
     vimeoId: '1125526588',
     director: 'Grow More',
     client: 'New Murabba',
+    description:
+      'Visualizing ambition on a monumental horizon—bringing the New Murabba National Day narrative to life.',
   },
   {
     slug: 'inmaa-iz-app',
@@ -188,6 +202,8 @@ export const PROJECTS = [
       'https://purplebrain.co/wp-content/uploads/2025/03/Screen-Shot-2025-03-24-at-1.17.56-PM-1280x723.png',
     director: 'Grow More',
     client: 'Saudi Tourism Authority',
+    description:
+      'An intimate documentary-style lens into Saudi hospitality, culture, and the voices that define the land.',
   },
   {
     slug: 'ibrahim-al-qurashi-x-neymar-ft-bruna',
@@ -228,6 +244,8 @@ export const PROJECTS = [
     vimeoId: '1059630405',
     director: 'Grow More',
     client: 'Jeddah GT',
+    description:
+      'High-octane motorsport filmmaking crafted along the Jeddah Corniche—velocity, sound design, and pure adrenaline.',
   },
   {
     slug: 'ibrahim-al-qurashi-x-yasmin-sabri',
@@ -268,6 +286,8 @@ export const PROJECTS = [
     vimeoId: '1072953706',
     director: 'Grow More',
     client: 'Saudi Tourism Authority',
+    description:
+      'Bridging cultures through a cross-continental tourism film crafted for global audiences with local soul.',
   },
   {
     slug: 'loss-music-video',

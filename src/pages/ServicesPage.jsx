@@ -12,17 +12,8 @@ export default function ServicesPage() {
           <div style={{ position: 'relative', marginBottom: '40px' }}>
             <div className="services-hero-box">
               <div className="split-2col">
-                <div style={{ padding: '40px', display: 'flex', alignItems: 'center' }}>
-                  <div
-                    className="forced-condensed"
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '16px',
-                      fontSize: '22px',
-                      lineHeight: 1.25,
-                    }}
-                  >
+                <div className="split-card-body">
+                  <div className="forced-condensed split-card-copy">
                     {SERVICES_PAGE.introParagraphs.map((p, idx) => (
                       <p key={idx} style={{ fontWeight: p.bold ? 700 : 400 }}>
                         {p.text}
@@ -125,23 +116,8 @@ export default function ServicesPage() {
                         {truck.description}
                       </p>
 
-                      <div
-                        style={{
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                          gap: '20px',
-                        }}
-                      >
-                        <div
-                          className="forced-condensed"
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '18px',
-                            fontSize: '20px',
-                            lineHeight: 1.25,
-                          }}
-                        >
+                      <div className="truck-specs-grid">
+                        <div className="forced-condensed truck-specs-col">
                           {truck.leftSpecs.map((spec) => (
                             <div key={spec.heading}>
                               <p style={{ fontWeight: 700 }}>{spec.heading}</p>
@@ -152,16 +128,7 @@ export default function ServicesPage() {
                           ))}
                         </div>
 
-                        <div
-                          className="forced-condensed"
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '18px',
-                            fontSize: '20px',
-                            lineHeight: 1.25,
-                          }}
-                        >
+                        <div className="forced-condensed truck-specs-col">
                           {truck.rightSpecs.map((spec) => (
                             <div key={spec.heading}>
                               <p style={{ fontWeight: 700 }}>{spec.heading}</p>
