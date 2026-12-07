@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SITE_INFO } from '../data/siteData';
-import { BrandMarkSvg, InstagramSvg, MailSvg, VimeoSvg } from './Icons';
+import { BrandMarkSvg } from './Icons';
+import SocialLinks from './SocialLinks';
 
 export default function Footer({ darkText = false }) {
   return (
@@ -18,41 +19,7 @@ export default function Footer({ darkText = false }) {
       </div>
 
       <div className="footer-socials">
-        <ul>
-          <li>
-            <a
-              aria-label="Send us an email"
-              className="social-icon-link"
-              href={`mailto:${SITE_INFO.email}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MailSvg />
-            </a>
-          </li>
-          <li>
-            <a
-              aria-label="Instagram, external website"
-              className="social-icon-link"
-              href={SITE_INFO.instagram}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <InstagramSvg />
-            </a>
-          </li>
-          <li>
-            <a
-              aria-label="Vimeo, external website"
-              className="social-icon-link"
-              href={SITE_INFO.vimeo}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <VimeoSvg />
-            </a>
-          </li>
-        </ul>
+        <SocialLinks />
       </div>
     </footer>
   );

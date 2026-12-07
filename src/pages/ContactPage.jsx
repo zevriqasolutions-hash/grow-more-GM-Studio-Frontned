@@ -1,8 +1,22 @@
-import { CONTACT_PAGE, SITE_INFO } from '../data/siteData';
+import {
+  CONTACT_PAGE,
+  formatTelHref,
+  isActiveUrl,
+  parseContactList,
+  SITE_INFO,
+} from '../data/siteData';
 import { ArrowPair } from '../components/Icons';
 import Footer from '../components/Footer';
 
 export default function ContactPage() {
+  const emails = parseContactList(SITE_INFO.email);
+  const phones = parseContactList(SITE_INFO.phone);
+  const ctaHref = isActiveUrl(SITE_INFO.typeformUrl)
+    ? SITE_INFO.typeformUrl
+    : emails[0]
+      ? `mailto:${emails[0]}`
+      : '#';
+
   return (
     <main className="transition-fade theme-dark" style={{ minHeight: '100vh' }}>
       <div className="container-pb subpage-wrap">
@@ -22,9 +36,9 @@ export default function ContactPage() {
           </p>
           <a
             className="link-w-arrow"
-            target="_blank"
-            rel="noreferrer"
-            href={SITE_INFO.typeformUrl}
+            target={isActiveUrl(SITE_INFO.typeformUrl) ? '_blank' : undefined}
+            rel={isActiveUrl(SITE_INFO.typeformUrl) ? 'noreferrer' : undefined}
+            href={ctaHref}
           >
             <span className="forced-condensed" style={{ display: 'block' }}>
               {CONTACT_PAGE.ctaLabel}
@@ -35,42 +49,38 @@ export default function ContactPage() {
 
         <div className="split-ivory-card">
           <div className="split-2col">
-            <div
-              style={{
-                padding: '40px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-              }}
-            >
+            <div className="split-card-body">
               <div
-                className="content-wrapper forced-condensed"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '40px',
-                  fontSize: '22px',
-                  lineHeight: 1.3,
-                }}
+                className="content-wrapper forced-condensed split-card-copy"
+                style={{ gap: '32px' }}
               >
                 <div>
                   <p style={{ marginBottom: '16px' }}>
-                    If something’s picking your brain, let us know at:
+                    {CONTACT_PAGE.contactPrompt}
                   </p>
-                  <p>
-                    <a href={`mailto:${SITE_INFO.email}`}>
-                      <strong>{SITE_INFO.email}</strong>
-                    </a>
-                    <br />
-                    <a href={`tel:${SITE_INFO.phone}`}>
-                      <strong>{SITE_INFO.phone}</strong>
-                    </a>
-                  </p>
+                  {emails.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '16px' }}>
+                      {emails.map((email) => (
+                        <a key={email} href={`mailto:${email}`}>
+                          <strong>{email}</strong>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {phones.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      {phones.map((phone, idx) => (
+                        <a key={`${phone}-${idx}`} href={`tel:${formatTelHref(phone)}`}>
+                          <strong>{phone}</strong>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>
                   <p style={{ marginBottom: '16px' }}>
-                    If you want more madness, visit us at:
+                    {CONTACT_PAGE.officesPrompt}
                   </p>
                   {SITE_INFO.offices.map((office) => (
                     <p key={office.label} style={{ marginBottom: '8px' }}>

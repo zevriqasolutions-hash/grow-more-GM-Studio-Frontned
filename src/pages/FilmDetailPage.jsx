@@ -111,6 +111,20 @@ export default function FilmDetailPage() {
                   {film.client}
                 </p>
               )}
+              {film.description && (
+                <p
+                  className="forced-condensed"
+                  style={{
+                    fontWeight: 300,
+                    fontSize: '18px',
+                    lineHeight: 1.45,
+                    marginTop: '14px',
+                    opacity: 0.85,
+                  }}
+                >
+                  {film.description}
+                </p>
+              )}
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>

@@ -1,61 +1,94 @@
+import aboutUsIllustration from '../assets/images/about-us-illustration-1.png';
+
 export const SITE_INFO = {
   brandName: 'Grow More',
   copyright: '©Grow More 2026',
-  email: 'info@purplebrain.co',
-  phone: '+966 55 105 1191',
-  instagram: 'https://www.instagram.com/purplebrain.co',
-  vimeo: 'https://vimeo.com/purplebrain',
-  typeformUrl: 'https://form.typeform.com/to/zqp6gUql',
+  email: 'info@gmstudiosa.com ,  info@avanvce-vr.com',
+  phone: '+966 55 861 5988 , +966 50 264 8379 , +966 502 648379 ',
+  instagram: 'https://www.instagram.com/gm_studio.sa',
+  facebook: "https://www.facebook.com/avnacemedia",
+  x: "https://x.com/Avance_Media_",
+  linkedIn: "https://www.linkedin.com/company/gm-studio-jeddah/",
+  vimeo: '#',
+  typeformUrl: '#',
+  // vimeo: 'https://vimeo.com/purplebrain',
+  // typeformUrl: 'https://form.typeform.com/to/zqp6gUql',
   offices: [
-    { label: 'Jeddah Office', url: 'https://bit.ly/PB-Jeddah' },
-    { label: 'Riyadh Office', url: 'https://bit.ly/PB-Riyadh' },
+    { label: 'Saudi Arabia', url: 'Mushrifah, Jeddah, Kingdom of Saudi Arabia' },
+    // { label: 'Riyadh Office', url: 'https://bit.ly/PB-Riyadh' },
   ],
   heroShowreel:
     'https://player.vimeo.com/progressive_redirect/playback/1049632990/rendition/1080p/file.mp4?loc=external&log_user=0&signature=39ab7f5330fd7882a1038a25fb21f0455da21745fb3084fa3e71f944b18e6f43',
 };
 
+export function parseContactList(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (!value || typeof value !== 'string') return [];
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+export function formatTelHref(phone) {
+  return String(phone).replace(/[^+\d]/g, '');
+}
+
+export function isActiveUrl(url) {
+  return Boolean(url && typeof url === 'string' && url.trim() !== '' && url.trim() !== '#');
+}
+
 export const NAV_LINKS = [
-  { label: 'Films', to: '/films' },
-  { label: 'About', to: '/about' },
-  { label: 'Team', to: '/the-mentals' },
-  { label: 'Services', to: '/services' },
-  { label: 'Careers', to: '/careers' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Video Production', to: '/video-production' },
+  { label: 'Photography', to: '/photography' },
+  { label: '3D Animation & Ai Contents', to: '/3d-animation-ai' },
+  { label: 'Social Media Contents', to: '/social-media' },
+  { label: 'Virtual Reality', to: '/virtual-reality' },
+  { label: 'Contact Us', to: '/contact' },
 ];
 
 export const HOME_ABOUT = {
   heading: 'About us',
   paragraphs: [
-    { text: 'A curatorial production house,', bold: true },
+    { text: 'So, what happens when a bunch of creative minds get together and decide to take ideas a little too seriously?', bold: true },
+    // {
+    //   text: 'Grow More focuses on capturing, in essence, all forms of storytelling as an art form.',
+    //   bold: true,
+    // },
     {
-      text: 'Grow More focuses on capturing, in essence, all forms of storytelling as an art form.',
+      text: "We're Grow More. A creative production company based in Saudi Arabia, working with brands that have something to say, something to show, or simply something better to do than blend in.",
+      bold: false,
+    },
+    {
+      text: "We work across photography, films, branding, visual content and Virtual Reality (VR) Experiences. Basically, if it involves an idea, a camera, a screen or a little creative madness, there's a good chance we'll enjoy getting our hands on it.",
+      bold: false,
+    },
+    {
+      text: "But behind the cameras, concepts and occasional caffeine-fuelled debates, there's a serious side to what we do. We understand that every brand has a story, every business has an audience, and every project has a purpose. Our job is to bring those three together without making it look like everyone else's work.",
+      bold: false,
+    },
+    {
+      text: `We like good ideas. We like making them happen. And we're particularly fond of making people say, "Now, that's different`,
+      bold: false,
+    },
+    {
+      text: `We're Grow More. The name is a hint. The work is the proof.`,
       bold: true,
     },
-    {
-      text: 'Grow More is a Saudi-based creative production house that masters high-quality, impactful storytelling.',
-      bold: false,
-    },
-    {
-      text: 'Combining stellar production with craftsmanship, they’ve become a renowned leader in several industries, known for pushing cultural boundaries and delivering iconic, purposeful work.',
-      bold: false,
-    },
-    {
-      text: 'Grow More has spent nearly a decade elevating storytelling standards for top global brands. Known for its curated approach, the company doesn’t chase trends—it crafts narratives that endure.',
-      bold: false,
-    },
-    {
-      text: 'This reinforces Grow More’s role as a production artisan, blending powerful productions and artistic excellence to create work that is distinct and stands the test of time.',
-      bold: false,
-    },
   ],
-  ctaLabel: 'Meet the mentals',
-  ctaTo: '/the-mentals',
-  image: 'https://purplebrain.co/wp-content/uploads/2025/03/image.webp',
+  // ctaLabel: 'Meet the mentals',
+  // ctaTo: '/the-mentals',
+  ctaLabel: null,
+  ctaTo: null,
+  image: aboutUsIllustration,
   sticker: '/assets/its_mental_sticker.svg',
 };
 
 export const ABOUT_PAGE = {
-  title: 'About',
+  title: 'About Us',
   heroImage: 'https://purplebrain.co/wp-content/uploads/2025/03/1-2.jpg',
   topSticker: '/assets/minding_your_business_sticker.svg',
   bottomSticker: '/assets/signature_sticker.svg',
@@ -143,6 +176,7 @@ export const ABOUT_PAGE = {
   ],
 };
 
+/* Hidden Team Page Data
 export const TEAM_MEMBERS = [
   {
     name: 'Otbah Rayess',
@@ -257,6 +291,7 @@ export const TEAM_MEMBERS = [
     accent: '#D0464D',
   },
 ];
+*/
 
 export const SERVICES_PAGE = {
   title: 'Services',
@@ -425,67 +460,12 @@ export const SERVICES_PAGE = {
   ],
 };
 
-export const CAREERS_PAGE = {
-  title: 'Careers',
-  cardHeading: 'Why Work With Us',
-  image: 'https://purplebrain.co/wp-content/uploads/2025/03/PB_pierced_brain_LAYERS_v01_withoutframe.webp',
-  paragraphs: [
-    { text: 'Because ordinary is overcrowded, and we’re here to leave a mark.', bold: false },
-    { text: 'We turn ideas into lasting experiences—the kind that make people pause, feel, and hit replay.', bold: false },
-    { text: 'Our team? Visionaries, fixers, and creatives who make the impossible look easy.', bold: false },
-    { text: 'We don’t do basic. We do bold. And if you’re here, we’re guessing you do too.', bold: false },
-    { text: 'Let’s make something unforgettable.', bold: true },
-  ],
-  roles: [
-    {
-      title: 'Creative Writer',
-      job: 'Write copy that inspires, sells and moves people',
-      handle: [
-        'Research for various topics.',
-        'Writing long and short scripts.',
-        'Writing in English and Arabic fluently.',
-        'Logical flow of all written pieces.',
-        'Fact-checking of copy written.',
-        'Coming up with creative content for productions and social media content.',
-      ],
-      headachesTo: 'Head of Creative',
-      ratio: '30/70',
-      experience: '2 years',
-    },
-    {
-      title: 'Line Producer',
-      job: 'Handle all business aspects of a production before the camera rolls',
-      handle: [
-        'Key contracts.',
-        'Budget assessments and allocation.',
-        'Daily operations related to film.',
-        'Facilitating wardrobes, props, transportation, travel - location scouting.',
-        'Working closely with director, art director and other heads of departments.',
-      ],
-      headachesTo: 'Head of Finance/Production Manager',
-      ratio: '80/20',
-      experience: '5 years',
-    },
-    {
-      title: 'Producer',
-      job: 'Coordinate between all activities within the production process',
-      handle: [
-        'Hiring director, crew and cast.',
-        'Approvals of major production changes.',
-        'Monitoring of post-production.',
-        'Budgeting, scheduling, planning and marketing.',
-      ],
-      headachesTo: 'Production Manager/ Line Producer',
-      ratio: '70/30',
-      experience: '3 years',
-    },
-  ],
-};
-
 export const CONTACT_PAGE = {
-  title: 'Contact',
-  headline: 'While we’re good at reading minds, there are simpler ways to get in touch.',
+  title: 'Contact Us',
+  headline: 'Have an idea ready to grow? Let’s turn it into something unforgettable.',
   ctaLabel: 'Get in touch',
+  contactPrompt: 'Got a project in mind? Reach out to us at:',
+  officesPrompt: 'Want to visit our studio? Find us at:',
   image: 'https://purplebrain.co/wp-content/uploads/2025/04/contact_image_pb.png',
 };
 
@@ -498,4 +478,376 @@ export const MANIFESTO_PAGE = {
     'We didn’t change the story—we changed how we tell it. Welcome to the new us.',
   ],
   videoUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/Purple-Brain-Manifesto-2.mp4',
+};
+
+export const DISCIPLINE_PAGES = {
+  photography: {
+    title: 'Photography',
+    theme: 'ivory',
+    heroImage: 'https://purplebrain.co/wp-content/uploads/2025/03/2.jpg',
+    introParagraphs: [
+      {
+        text: 'Still imagery built with the same narrative tension, lighting discipline, and curatorial eye as our cinema work.',
+        bold: true,
+      },
+      {
+        text: 'From high-impact commercial campaigns and celebrity portraiture to architectural environments and product craft, every frame is staged to hold attention long after the scroll stops.',
+        bold: false,
+      },
+      {
+        text: 'Our photography units handle casting, styling, set builds, on-location production, and high-end retouching under one roof.',
+        bold: false,
+      },
+    ],
+    showcaseHeading: 'Selected Stills',
+    showcaseItems: [
+      {
+        title: 'Ibrahim Al Qurashi x Yasmin Sabri',
+        subtitle: 'Luxury Campaign Photography',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2024/06/LARZ6258.jpg',
+        to: '/films/ibrahim-al-qurashi-x-yasmin-sabri',
+      },
+      {
+        title: 'Ibrahim Al Qurashi x Neymar ft. Bruna',
+        subtitle: 'Global Talent & Key Visuals',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/04/thumb.jpg',
+        to: '/films/ibrahim-al-qurashi-x-neymar-ft-bruna',
+      },
+      {
+        title: 'Red Sea International Film Festival',
+        subtitle: 'Festival Documentary & Portraiture',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/04/DSC_0981-Enhanced-NR.jpg',
+        to: '/films/red-sea-international-film-festival-2025',
+      },
+      {
+        title: 'Diriyah Founding Day',
+        subtitle: 'Heritage & Environmental Stills',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/Deriah-founding-day-bts-10-of-45.jpg',
+        to: '/films/dgda-founding-day-25-dc-cut',
+      },
+      {
+        title: 'Editorial Portraits',
+        subtitle: 'Studio & Location Portraiture',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/04/CELN1089.jpg',
+      },
+      {
+        title: 'Cultural & Architecture',
+        subtitle: 'Set & Monument Photography',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/MOC-78.jpg',
+      },
+    ],
+    capabilities: [
+      {
+        title: 'Commercial & Brand',
+        items: [
+          'Key visual campaigns',
+          'Talent & celebrity shoots',
+          'Product & still life',
+          'Billboard & print deliverables',
+        ],
+      },
+      {
+        title: 'Editorial & On-Set',
+        items: [
+          'Portrait & lifestyle',
+          'Behind-the-scenes units',
+          'Fashion & wardrobe styling',
+          'Location scouting & permits',
+        ],
+      },
+      {
+        title: 'Post & Finishing',
+        items: [
+          'Color grading & toning',
+          'High-end retouching',
+          'Composite & CGI integration',
+          'Print & digital mastering',
+        ],
+      },
+    ],
+  },
+  animationAi: {
+    title: '3D Animation & Ai Contents',
+    theme: 'dark',
+    heroImage:
+      'https://purplebrain.co/wp-content/uploads/2026/08/Screen-Shot-2026-08-17-at-4.28.45-PM-1280x631.png',
+    introParagraphs: [
+      {
+        text: 'Where tactile 3D craft meets generative AI exploration—expanding what is possible on screen without losing human taste.',
+        bold: true,
+      },
+      {
+        text: 'We combine photoreal CGI, architectural visualization, motion design, and bespoke AI-assisted pipelines to build worlds, accelerate pre-visualization, and craft hyper-distinct brand films.',
+        bold: false,
+      },
+      {
+        text: 'Every frame is art-directed by filmmakers and designers so technology serves the story—never the other way around.',
+        bold: false,
+      },
+    ],
+    showcaseHeading: 'CGI, Motion & AI Labs',
+    showcaseItems: [
+      {
+        title: 'مدّ الطموح | New Murabba',
+        subtitle: 'Architectural CGI & Worldbuilding',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/08/Screen-Shot-2026-08-17-at-4.28.45-PM-1280x631.png',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1125526588/rendition/1080p/file.mp4?loc=external&log_user=0&signature=1b44a5d76d3df7f603d539f43bcb32d9fc69a531029b395f4daec3537751d06d',
+        to: '/films/new-murabba-snd',
+      },
+      {
+        title: 'Inmaa Iz App',
+        subtitle: '3D Product & UI Motion',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/MOC-115-1280x855.jpg',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1059630412/rendition/1080p/file.mp4?loc=external&log_user=0&signature=ea0ef51c9d90dbda25aaa34601267f923c56ff3434399d1d632ae31e523cd537',
+        to: '/films/inmaa-iz-app',
+      },
+      {
+        title: 'Goody Create Full Range',
+        subtitle: '3D Simulations & Tabletop VFX',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/019A9104-1280x854.jpg',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1098498526/rendition/1080p/file.mp4?loc=external&log_user=0&signature=154565dde4d31541974175dfb8dcbff225556b34eec9d9e6a297ab51571dca04',
+        to: '/films/goody-create-full-range',
+      },
+      {
+        title: 'FIFA Club World Cup',
+        subtitle: 'Broadcast Motion & Identity',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/SAL00311-1280x851.jpg',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1059630531/rendition/1080p/file.mp4?loc=external&log_user=0&signature=9a5d04975bf6779137fc1b7a9c360b4c971ea8fc85bb7ef31b545a5d0813d3b5',
+        to: '/films/fifa-club-world-cup',
+      },
+      {
+        title: 'Saudi Seasons',
+        subtitle: 'Dynamic Visual Systems',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2025/03/Deriah-founding-day-bts-3-of-45-1280x855.jpg',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1075034830/rendition/1080p/file.mp4?loc=external&log_user=0&signature=e46d7dd3fe36fa1ca3b3f1238e0900a898471f96fe00acf7e949e3d40ab35e49',
+        to: '/films/mot-seasons',
+      },
+      {
+        title: 'AI Concept & Story Lab',
+        subtitle: 'Generative Look-Dev & Pre-Vis',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-1.jpg',
+        to: '/manifesto',
+      },
+    ],
+    capabilities: [
+      {
+        title: '3D & CGI',
+        items: [
+          '3D modeling & look-dev',
+          'Product & packaging renders',
+          'Architectural visualization',
+          'Fluid, cloth & particle FX',
+        ],
+      },
+      {
+        title: 'AI Contents',
+        items: [
+          'AI-assisted concept art',
+          'Generative film & moodfilms',
+          'Custom brand style models',
+          'Hybrid live-action + AI VFX',
+        ],
+      },
+      {
+        title: 'Motion & Finishing',
+        items: [
+          '2D/3D motion graphics',
+          'Title sequences & broadcast',
+          'Compositing & clean-up',
+          '4K+ mastering & delivery',
+        ],
+      },
+    ],
+  },
+  socialMedia: {
+    title: 'Social Media Contents',
+    theme: 'wisteria',
+    heroImage: 'https://purplebrain.co/wp-content/uploads/2025/03/019A9104.jpg',
+    introParagraphs: [
+      {
+        text: 'Built for the feed without ever feeling disposable. We craft thumb-stopping social stories with cinema-grade craft.',
+        bold: true,
+      },
+      {
+        text: 'Whether launching a regional hero campaign or building an always-on content engine, we design vertical reels, episodic series, and high-tempo cutdowns tailored for how audiences actually watch.',
+        bold: false,
+      },
+      {
+        text: 'Sharp pacing, sound-first hooks, and cultural fluency—delivered in every aspect ratio your channels demand.',
+        bold: false,
+      },
+    ],
+    showcaseHeading: 'Social Campaigns & Reels',
+    showcaseItems: [
+      {
+        title: 'Khaleeji 27 | Gulf Cup',
+        subtitle: 'High-Energy Sports Reels',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/09/Screen-Shot-2026-09-30-at-10.48.21-AM-1-1280x651.png',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1231566388/rendition/1080p/file.mp4%20%281080p%29.mp4?loc=external&log_user=0&signature=88fcad8bec6218d9f29a8920201832053fc1f0bd3f92d6589b3af359024ba4a6',
+        to: '/films/gulf-cup-khaleeji-27',
+      },
+      {
+        title: 'Benzema x Reef',
+        subtitle: 'Talent Social Takeover',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/08/Screen-Shot-2026-08-17-at-4.02.07-PM-1280x663.png',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1203396603/rendition/1080p/file.mp4%20%281080p%29.mp4?loc=external&log_user=0&signature=373307f0fca1df08411f9c07a1b99636b2266536fd162c6a9fd1bae91157a3ab',
+        to: '/films/benzema-x-reef',
+      },
+      {
+        title: 'MAGHRABi',
+        subtitle: 'Fashion & Lifestyle Cutdowns',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/12/Screen-Shot-2026-12-02-at-2.38.58-PM-1280x701.png',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1250316272/rendition/1080p/file.mp4%20%281080p%29.mp4?loc=external&log_user=0&signature=44d21ada764f8d3607957f5ed98e50e07c08d9e53013ad2eeb5da92f9aa5ca06',
+        to: '/films/maghrabi',
+      },
+      {
+        title: 'Saudia Sandwich Ice Cream',
+        subtitle: 'Playful Short-Form Spots',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2025/04/Screenshot-2025-04-06-at-10.42.22-AM-1280x720.png',
+        to: '/films/saudia-sandwich-ice-cream',
+      },
+      {
+        title: 'Ahlan Asia | AFC27',
+        subtitle: 'Multi-Market Fan Content',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2026/08/thumb-1280x720.jpg',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1203396141/rendition/1080p/file.mp4%20%281080p%29.mp4?loc=external&log_user=0&signature=032f43151ce9362b6a6de31ab6ef18effddeb68d2db5027d93783da5e8c83c5c',
+        to: '/films/ahlan-asia-afc27',
+      },
+      {
+        title: 'Saudi Top Gun',
+        subtitle: 'Dynamic Ad Variants',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/08/Screen-Shot-2026-08-17-at-4.25.28-PM-1280x491.png',
+        videoUrl:
+          'https://player.vimeo.com/progressive_redirect/playback/1203396392/rendition/1080p/file.mp4%20%281080p%29.mp4?loc=external&log_user=0&signature=055afbeaec8ce4d3f928fb43b6f907ba1222785ce2aad6ff785ad36644278422',
+        to: '/films/saudi-top-gun',
+      },
+    ],
+    capabilities: [
+      {
+        title: 'Short-Form Video',
+        items: [
+          'Instagram Reels & TikTok',
+          'YouTube Shorts & Snap',
+          'Creator-style brand films',
+          'Rapid-turnaround event coverage',
+        ],
+      },
+      {
+        title: 'Campaign Systems',
+        items: [
+          '9:16, 4:5 & 16:9 adaptations',
+          'Bilingual Arabic & English copy',
+          'Episodic content calendars',
+          'Performance hook variations',
+        ],
+      },
+      {
+        title: 'Design & Sound',
+        items: [
+          'Kinetic typography',
+          'Custom sound bites & SFX',
+          'Carousel & motion posts',
+          'Platform-native subtitles',
+        ],
+      },
+    ],
+  },
+  virtualReality: {
+    title: 'Virtual Reality',
+    theme: 'dark',
+    heroImage: 'https://purplebrain.co/wp-content/uploads/2025/03/MOC-115.jpg',
+    introParagraphs: [
+      {
+        text: 'Step inside the story. We design and produce Virtual Reality experiences that turn passive viewers into active explorers.',
+        bold: true,
+      },
+      {
+        text: 'From 360° cinematic productions to interactive spatial environments for cultural pavilions, exhibitions, and brand activations, our VR pipeline merges directorial storytelling with real-time immersion.',
+        bold: false,
+      },
+      {
+        text: 'Spatial audio, headset deployment, and seamless physical-digital staging—engineered from concept to live exhibition.',
+        bold: false,
+      },
+    ],
+    showcaseHeading: 'Immersive & Spatial Experiences',
+    showcaseItems: [
+      {
+        title: '360° Cultural Journeys',
+        subtitle: 'Stereoscopic Live-Action VR',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/SAL00311.jpg',
+      },
+      {
+        title: 'Interactive Brand Pavilions',
+        subtitle: 'Exhibition & Expo Installations',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/DSC01101.jpg',
+      },
+      {
+        title: 'Spatial Heritage Worlds',
+        subtitle: 'Diriyah & Historical Reconstruction',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/Deriah-founding-day-bts-45-of-45.jpg',
+      },
+      {
+        title: 'Real-Time Architectural VR',
+        subtitle: 'Interactive Masterplan Walkthroughs',
+        posterUrl:
+          'https://purplebrain.co/wp-content/uploads/2026/08/Screen-Shot-2026-08-17-at-4.28.45-PM-1280x631.png',
+      },
+      {
+        title: 'Ambisonic Soundscapes',
+        subtitle: '360° Spatial Audio Engineering',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/03/Deriah-founding-day-bts-3-of-45.jpg',
+      },
+      {
+        title: 'Multi-Headset Activations',
+        subtitle: 'On-Site Deployment & Operations',
+        posterUrl: 'https://purplebrain.co/wp-content/uploads/2025/04/DSC01270-1.jpg',
+      },
+    ],
+    capabilities: [
+      {
+        title: '360° Production',
+        items: [
+          '8K stereoscopic VR capture',
+          'Custom spatial camera rigs',
+          'Clean-plate & stitching VFX',
+          'Ambisonic & spatial audio',
+        ],
+      },
+      {
+        title: 'Interactive Worlds',
+        items: [
+          'Real-time 3D environments',
+          'Headset-native UI & UX',
+          'Architectural VR walkthroughs',
+          'Interactive storytelling branches',
+        ],
+      },
+      {
+        title: 'Exhibition Delivery',
+        items: [
+          'Multi-headset sync systems',
+          'Pavilion & booth integration',
+          'On-site technical supervision',
+          'Cross-platform VR builds',
+        ],
+      },
+    ],
+  },
 };
