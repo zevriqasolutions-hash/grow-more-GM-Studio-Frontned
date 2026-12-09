@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import { Toaster } from 'sonner';
 import NavbarLogo from './components/NavbarLogo';
 import OverlayMenu from './components/OverlayMenu';
 import HomePage from './pages/HomePage';
@@ -13,6 +14,16 @@ import AboutPage from './pages/AboutPage';
 import ServicesPage from './pages/ServicesPage';
 import ContactPage from './pages/ContactPage';
 import DisciplinePage from './pages/DisciplinePage';
+import AdminLayout from './components/admin/AdminLayout';
+import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
+import AdminSubcategoriesPage from './pages/admin/AdminSubcategoriesPage';
+import AdminCategoryDataPage from './pages/admin/AdminCategoryDataPage';
+import AdminWebsiteCmsPage from './pages/admin/AdminWebsiteCmsPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminSecurityPage from './pages/admin/AdminSecurityPage';
 import { DISCIPLINE_PAGES } from './data/siteData';
 
 const ROUTE_META = [
@@ -31,11 +42,20 @@ const ROUTE_META = [
 
 export default function App() {
   const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
   const [menuOpen, setMenuOpen] = useState(false);
   const lenisRef = useRef(null);
   const firstRenderRef = useRef(true);
 
   useEffect(() => {
+    if (isAdminRoute) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+      return undefined;
+    }
+
     const lenis = new Lenis({ autoRaf: true });
     lenisRef.current = lenis;
     window.history.scrollRestoration = 'manual';
@@ -44,9 +64,16 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isAdminRoute]);
 
   useEffect(() => {
+    if (isAdminRoute) {
+      document.title = 'Admin Portal • Grow More';
+      document.body.className = 'bgColor-dark';
+      window.scrollTo(0, 0);
+      return;
+    }
+
     if (firstRenderRef.current) {
       document.body.setAttribute('data-visited', 'false');
       firstRenderRef.current = false;
@@ -70,7 +97,7 @@ export default function App() {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     }
-  }, [location.pathname]);
+  }, [location.pathname, isAdminRoute]);
 
   useEffect(() => {
     if (!lenisRef.current) return;
@@ -91,12 +118,17 @@ export default function App() {
 
   return (
     <>
-      <OverlayMenu
-        isOpen={menuOpen}
-        onToggle={handleToggleMenu}
-        onClose={handleCloseMenu}
-      />
-      <NavbarLogo />
+      {isAdminRoute && <Toaster position="top-right" richColors theme="dark" closeButton />}
+      {!isAdminRoute && (
+        <>
+          <OverlayMenu
+            isOpen={menuOpen}
+            onToggle={handleToggleMenu}
+            onClose={handleCloseMenu}
+          />
+          <NavbarLogo />
+        </>
+      )}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/films" element={<FilmsPage title="Films" />} />
@@ -110,6 +142,23 @@ export default function App() {
         <Route path="/virtual-reality" element={<DisciplinePage data={DISCIPLINE_PAGES.virtualReality} />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contact" element={<ContactPage />} />
+
+        {/* Admin Portal & Website CMS */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route element={<ProtectedAdminRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="subcategories" element={<AdminSubcategoriesPage />} />
+            <Route path="content" element={<AdminCategoryDataPage />} />
+            <Route path="cms" element={<AdminWebsiteCmsPage />} />
+            <Route path="security" element={<AdminSecurityPage />} />
+            <Route element={<ProtectedAdminRoute allowedRoles={['super_admin', 'admin']} />}>
+              <Route path="users" element={<AdminUsersPage />} />
+            </Route>
+          </Route>
+        </Route>
+
         <Route path="*" element={<HomePage />} />
       </Routes>
     </>
