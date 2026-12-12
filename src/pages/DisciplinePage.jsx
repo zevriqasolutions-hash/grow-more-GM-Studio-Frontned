@@ -1,10 +1,32 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { ArrowPair } from '../components/Icons';
 import Footer from '../components/Footer';
+import SubcategoryItemGrid from '../components/SubcategoryItemGrid';
+import { fetchPublicCategoryBySlug } from '../store/slices/publicCatalogSlice';
 
-export default function DisciplinePage({ data }) {
-  const isIvory = data.theme === 'ivory';
-  const isWisteria = data.theme === 'wisteria';
+export default function DisciplinePage({ data, categorySlug }) {
+  const dispatch = useDispatch();
+  const entry = useSelector((state) =>
+    categorySlug ? state.publicCatalog.byCategorySlug[categorySlug] : null
+  ) || {
+    category: null,
+    subcategories: [],
+    uncategorizedItems: [],
+    loading: Boolean(categorySlug),
+    error: null,
+  };
+
+  useEffect(() => {
+    if (categorySlug) {
+      dispatch(fetchPublicCategoryBySlug(categorySlug));
+    }
+  }, [dispatch, categorySlug]);
+
+  const resolvedTheme = entry.category?.theme || data.theme;
+  const isIvory = resolvedTheme === 'ivory';
+  const isWisteria = resolvedTheme === 'wisteria';
   const isLightTheme = isIvory || isWisteria;
   const themeClass = isIvory
     ? 'theme-ivory'
@@ -12,21 +34,33 @@ export default function DisciplinePage({ data }) {
       ? 'theme-wisteria'
       : 'theme-dark';
 
-  const handleVideoEnter = (e) => {
-    const vid = e.currentTarget.querySelector('video');
-    if (vid) vid.play().catch(() => {});
-  };
+  const pageTitle = entry.category?.name || data.title;
+  const heroImage = entry.category?.heroImage || data.heroImage;
+  const introParagraphs =
+    data.introParagraphs && data.introParagraphs.length > 0
+      ? data.introParagraphs
+      : entry.category?.description
+        ? [{ text: entry.category.description, bold: false }]
+        : [];
 
-  const handleVideoLeave = (e) => {
-    const vid = e.currentTarget.querySelector('video');
-    if (vid) vid.pause();
-  };
+  useEffect(() => {
+    if (entry.category?.name) {
+      document.title = `${entry.category.name} • Grow More`;
+    }
+  }, [entry.category?.name]);
 
   return (
     <main className={`transition-fade ${themeClass}`}>
       <div className="container-pb subpage-wrap">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '60px' }}>
-          <h1 className="page-title-xl forced-condensed">{data.title}</h1>
+          <div>
+            <h1 className="page-title-xl forced-condensed">{pageTitle}</h1>
+            {entry.category?.description && (
+              <p className="forced-condensed" style={{ fontSize: '20px', opacity: 0.78, marginTop: '14px' }}>
+                {entry.category.description}
+              </p>
+            )}
+          </div>
 
           <div
             className={isLightTheme ? 'services-hero-box' : 'split-ivory-card'}
@@ -39,7 +73,7 @@ export default function DisciplinePage({ data }) {
             <div className="split-2col">
               <div className="split-card-body">
                 <div className="forced-condensed split-card-copy">
-                  {data.introParagraphs.map((p, idx) => (
+                  {introParagraphs.map((p, idx) => (
                     <p key={idx} style={{ fontWeight: p.bold ? 700 : 400 }}>
                       {p.text}
                     </p>
@@ -49,8 +83,8 @@ export default function DisciplinePage({ data }) {
 
               <div style={{ position: 'relative', aspectRatio: '16 / 10', minHeight: '320px' }}>
                 <img
-                  src={data.heroImage}
-                  alt={data.title}
+                  src={heroImage}
+                  alt={pageTitle}
                   style={{
                     width: '100%',
                     height: '100%',
@@ -62,84 +96,12 @@ export default function DisciplinePage({ data }) {
             </div>
           </div>
 
-          {data.showcaseItems && data.showcaseItems.length > 0 && (
-            <div>
-              <h2
-                className="font-georgia forced-condensed"
-                style={{
-                  fontSize: 'clamp(32px, 3.5vw, 60px)',
-                  lineHeight: 1.05,
-                  marginBottom: '40px',
-                }}
-              >
-                {data.showcaseHeading}
-              </h2>
-
-              <div className="films-grid">
-                {data.showcaseItems.map((item) => {
-                  const cardInner = (
-                    <>
-                      <div className="film-card-media">
-                        <img src={item.posterUrl} alt={item.title} loading="lazy" />
-                        {item.videoUrl && (
-                          <video
-                            className="video-thumb"
-                            muted
-                            playsInline
-                            loop
-                            preload="none"
-                            src={item.videoUrl}
-                          />
-                        )}
-                      </div>
-                      <div>
-                        <h3
-                          className={`font-georgia text-display-sm forced-condensed ${
-                            item.to ? 'stretched-link' : ''
-                          }`}
-                        >
-                          {item.title}
-                        </h3>
-                        {item.subtitle && (
-                          <p
-                            className="forced-condensed"
-                            style={{
-                              fontSize: '16px',
-                              marginTop: '6px',
-                              opacity: 0.72,
-                            }}
-                          >
-                            {item.subtitle}
-                          </p>
-                        )}
-                      </div>
-                    </>
-                  );
-
-                  return item.to ? (
-                    <Link
-                      key={item.title}
-                      to={item.to}
-                      className="film-card"
-                      onMouseEnter={handleVideoEnter}
-                      onMouseLeave={handleVideoLeave}
-                    >
-                      {cardInner}
-                    </Link>
-                  ) : (
-                    <div
-                      key={item.title}
-                      className="film-card"
-                      onMouseEnter={handleVideoEnter}
-                      onMouseLeave={handleVideoLeave}
-                    >
-                      {cardInner}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <SubcategoryItemGrid
+            subcategories={entry.subcategories}
+            uncategorizedItems={entry.uncategorizedItems}
+            loading={entry.loading}
+            error={entry.error}
+          />
 
           {data.capabilities && data.capabilities.length > 0 && (
             <div className="services-stages-row" style={{ padding: '20px 0' }}>

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { Toaster } from 'sonner';
+import { fetchPublicSiteData } from './store/slices/publicCatalogSlice';
 import NavbarLogo from './components/NavbarLogo';
 import OverlayMenu from './components/OverlayMenu';
 import HomePage from './pages/HomePage';
@@ -41,11 +43,21 @@ const ROUTE_META = [
 ];
 
 export default function App() {
+  const dispatch = useDispatch();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const { loaded: siteLoaded, loading: siteLoading } = useSelector(
+    (state) => state.publicCatalog.site
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const lenisRef = useRef(null);
   const firstRenderRef = useRef(true);
+
+  useEffect(() => {
+    if (!isAdminRoute && !siteLoaded && !siteLoading) {
+      dispatch(fetchPublicSiteData());
+    }
+  }, [dispatch, isAdminRoute, siteLoaded, siteLoading]);
 
   useEffect(() => {
     if (isAdminRoute) {
@@ -131,15 +143,31 @@ export default function App() {
       )}
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/films" element={<FilmsPage title="Films" />} />
-        <Route path="/video-production" element={<FilmsPage title="Video Production" />} />
+        <Route path="/films" element={<FilmsPage title="Films" categorySlug="films-video-production" />} />
+        <Route
+          path="/video-production"
+          element={<FilmsPage title="Video Production" categorySlug="films-video-production" />}
+        />
         <Route path="/films/:slug" element={<FilmDetailPage />} />
         <Route path="/manifesto" element={<ManifestoPage />} />
         <Route path="/about" element={<AboutPage />} />
-        <Route path="/photography" element={<DisciplinePage data={DISCIPLINE_PAGES.photography} />} />
-        <Route path="/3d-animation-ai" element={<DisciplinePage data={DISCIPLINE_PAGES.animationAi} />} />
-        <Route path="/social-media" element={<DisciplinePage data={DISCIPLINE_PAGES.socialMedia} />} />
-        <Route path="/virtual-reality" element={<DisciplinePage data={DISCIPLINE_PAGES.virtualReality} />} />
+        <Route
+          path="/photography"
+          element={<DisciplinePage data={DISCIPLINE_PAGES.photography} categorySlug="photography" />}
+        />
+        <Route
+          path="/3d-animation-ai"
+          element={<DisciplinePage data={DISCIPLINE_PAGES.animationAi} categorySlug="3d-animation-ai" />}
+        />
+        <Route
+          path="/social-media"
+          element={<DisciplinePage data={DISCIPLINE_PAGES.socialMedia} categorySlug="social-media" />}
+        />
+        <Route
+          path="/virtual-reality"
+          element={<DisciplinePage data={DISCIPLINE_PAGES.virtualReality} categorySlug="virtual-reality" />}
+        />
+        <Route path="/categories/:slug" element={<FilmsPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/contact" element={<ContactPage />} />
 

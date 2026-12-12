@@ -1,16 +1,33 @@
 import { useRef, useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import { FILMS_ARCHIVE, PROJECTS } from '../data/projects';
 import Footer from '../components/Footer';
+import { fetchPublicItemBySlug } from '../store/slices/publicCatalogSlice';
 
 export default function FilmDetailPage() {
   const { slug } = useParams();
-  const allFilms = [...PROJECTS.filter((p) => !p.isNews), ...FILMS_ARCHIVE];
-  const uniqueFilms = Array.from(new Map(allFilms.map((f) => [f.slug, f])).values());
+  const dispatch = useDispatch();
+  const { itemDetail } = useSelector((state) => state.publicCatalog);
 
-  const currentIndex = uniqueFilms.findIndex((f) => f.slug === slug);
-  const film = currentIndex >= 0 ? uniqueFilms[currentIndex] : uniqueFilms[0];
-  const nextFilm = uniqueFilms[(Math.max(currentIndex, 0) + 1) % uniqueFilms.length];
+  useEffect(() => {
+    if (slug) {
+      dispatch(fetchPublicItemBySlug(slug));
+    }
+  }, [dispatch, slug]);
+
+  const allFallbackFilms = [...PROJECTS.filter((p) => !p.isNews), ...FILMS_ARCHIVE];
+  const uniqueFallback = Array.from(new Map(allFallbackFilms.map((f) => [f.slug, f])).values());
+  const fallbackIndex = uniqueFallback.findIndex((f) => f.slug === slug);
+  const fallbackFilm = fallbackIndex >= 0 ? uniqueFallback[fallbackIndex] : null;
+  const fallbackNext =
+    fallbackIndex >= 0
+      ? uniqueFallback[(fallbackIndex + 1) % uniqueFallback.length]
+      : uniqueFallback[0];
+
+  const isCurrentBackendItem = itemDetail.slug === slug && itemDetail.item;
+  const film = isCurrentBackendItem ? itemDetail.item : fallbackFilm;
+  const nextFilm = isCurrentBackendItem ? itemDetail.nextItem : fallbackNext;
 
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -24,7 +41,7 @@ export default function FilmDetailPage() {
   }, [slug]);
 
   const togglePlay = () => {
-    if (film.videoUrl && videoRef.current) {
+    if (film?.videoUrl && videoRef.current) {
       if (videoRef.current.paused) {
         videoRef.current.play().catch(() => {});
         setIsPlaying(true);
@@ -32,12 +49,41 @@ export default function FilmDetailPage() {
         videoRef.current.pause();
         setIsPlaying(false);
       }
-    } else if (film.vimeoId) {
+    } else if (film?.vimeoId) {
       setIsPlaying(true);
     }
   };
 
   const shareUrl = encodeURIComponent(window.location.href);
+
+  if (itemDetail.loading && !film) {
+    return (
+      <main className="transition-fade theme-dark">
+        <div className="container-pb film-detail-wrap">
+          <p className="forced-condensed" style={{ fontSize: '22px', opacity: 0.75 }}>
+            Loading project details...
+          </p>
+        </div>
+        <Footer />
+      </main>
+    );
+  }
+
+  if (!film) {
+    return (
+      <main className="transition-fade theme-dark">
+        <div className="container-pb film-detail-wrap">
+          <h1 className="page-title-xl forced-condensed" style={{ marginBottom: '20px' }}>
+            Project Not Found
+          </h1>
+          <Link to="/films" className="forced-condensed" style={{ fontSize: '20px', textDecoration: 'underline' }}>
+            Back to Films
+          </Link>
+        </div>
+        <Footer />
+      </main>
+    );
+  }
 
   return (
     <main className="transition-fade theme-dark">
@@ -48,7 +94,7 @@ export default function FilmDetailPage() {
               className={`video-wrapper ${isPlaying ? 'is-playing' : 'is-paused'}`}
               onClick={togglePlay}
             >
-              {!isPlaying && (
+              {!isPlaying && (film.videoUrl || film.vimeoId) && (
                 <img
                   className="play-btn"
                   src="/assets/play_button.svg"
@@ -60,7 +106,7 @@ export default function FilmDetailPage() {
                 <video
                   ref={videoRef}
                   src={film.videoUrl}
-                  poster={film.posterUrl}
+                  poster={film.posterUrl || film.imageUrl}
                   controls={isPlaying}
                   playsInline
                   style={{
@@ -100,6 +146,14 @@ export default function FilmDetailPage() {
             }}
           >
             <div>
+              {(film.categoryName || film.subcategoryName) && (
+                <p
+                  className="forced-condensed"
+                  style={{ fontSize: '15px', opacity: 0.65, marginBottom: '8px', textTransform: 'uppercase' }}
+                >
+                  {[film.categoryName, film.subcategoryName].filter(Boolean).join(' • ')}
+                </p>
+              )}
               <h1
                 className="font-georgia forced-condensed"
                 style={{ fontSize: 'clamp(32px, 4vw, 60px)', lineHeight: 1.05, marginBottom: '10px' }}

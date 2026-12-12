@@ -4,6 +4,13 @@ import { Plus, Save, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
 import {
+  finalizeRouteSlug,
+  moderatePageKeyInput,
+  moderateRouteSlugInput,
+  validatePageKey,
+  validateRouteSlug,
+} from '../../utils/slugValidation';
+import {
   clearCmsError,
   deleteCmsPage,
   fetchCmsPages,
@@ -36,6 +43,9 @@ export default function AdminWebsiteCmsPage() {
   const [newPageKey, setNewPageKey] = useState('');
   const [newPageTitle, setNewPageTitle] = useState('');
   const [newPageSlug, setNewPageSlug] = useState('');
+  const [routeSlugError, setRouteSlugError] = useState('');
+  const [newPageKeyError, setNewPageKeyError] = useState('');
+  const [newPageSlugError, setNewPageSlugError] = useState('');
 
   // Site info state
   const [siteInfo, setSiteInfo] = useState({
@@ -74,6 +84,7 @@ export default function AdminWebsiteCmsPage() {
   useEffect(() => {
     if (currentPage) {
       setSelectedPageKey(currentPage.pageKey);
+      setRouteSlugError('');
       setPageForm({
         title: currentPage.title || '',
         slug: currentPage.slug || '',
@@ -117,6 +128,15 @@ export default function AdminWebsiteCmsPage() {
     e.preventDefault();
     dispatch(clearCmsError());
 
+    const slugCheck = validateRouteSlug(pageForm.slug);
+    if (!slugCheck.valid) {
+      setRouteSlugError(slugCheck.error);
+      toast.warning(slugCheck.error);
+      return;
+    }
+    setRouteSlugError('');
+    setPageForm((prev) => ({ ...prev, slug: slugCheck.value }));
+
     let parsedContent;
     try {
       parsedContent = JSON.parse(pageForm.contentText);
@@ -130,7 +150,7 @@ export default function AdminWebsiteCmsPage() {
         pageKey: selectedPageKey,
         payload: {
           title: pageForm.title.trim(),
-          slug: pageForm.slug.trim(),
+          slug: slugCheck.value,
           theme: pageForm.theme,
           status: pageForm.status,
           seoTitle: pageForm.seoTitle.trim() || null,
@@ -149,12 +169,29 @@ export default function AdminWebsiteCmsPage() {
 
   const handleCreateCustomPage = async (e) => {
     e.preventDefault();
+
+    const keyCheck = validatePageKey(newPageKey);
+    if (!keyCheck.valid) {
+      setNewPageKeyError(keyCheck.error);
+      toast.warning(keyCheck.error);
+      return;
+    }
+    setNewPageKeyError('');
+
+    const slugCheck = validateRouteSlug(newPageSlug);
+    if (!slugCheck.valid) {
+      setNewPageSlugError(slugCheck.error);
+      toast.warning(slugCheck.error);
+      return;
+    }
+    setNewPageSlugError('');
+
     const action = await dispatch(
       saveCmsPage({
-        pageKey: newPageKey.trim().toLowerCase(),
+        pageKey: keyCheck.value,
         payload: {
           title: newPageTitle.trim(),
-          slug: newPageSlug.trim(),
+          slug: slugCheck.value,
           theme: 'dark',
           status: 'draft',
           seoTitle: newPageTitle.trim(),
@@ -164,7 +201,7 @@ export default function AdminWebsiteCmsPage() {
       })
     );
     if (!action.error) {
-      setSelectedPageKey(newPageKey.trim().toLowerCase());
+      setSelectedPageKey(keyCheck.value);
       setNewPageModal(false);
       setNewPageKey('');
       setNewPageTitle('');
@@ -380,8 +417,25 @@ export default function AdminWebsiteCmsPage() {
                       required
                       disabled={!canEditPages}
                       value={pageForm.slug}
-                      onChange={(e) => setPageForm({ ...pageForm, slug: e.target.value })}
+                      onChange={(e) => {
+                        const moderated = moderateRouteSlugInput(e.target.value);
+                        setPageForm({ ...pageForm, slug: moderated });
+                        if (routeSlugError) {
+                          const check = validateRouteSlug(moderated);
+                          setRouteSlugError(check.valid ? '' : check.error);
+                        }
+                      }}
+                      onBlur={() => {
+                        const finalized = finalizeRouteSlug(pageForm.slug);
+                        setPageForm((prev) => ({ ...prev, slug: finalized }));
+                        const check = validateRouteSlug(finalized);
+                        setRouteSlugError(check.valid ? '' : check.error);
+                      }}
+                      style={routeSlugError ? { borderColor: '#ff8b91' } : undefined}
                     />
+                    {routeSlugError && (
+                      <span style={{ fontSize: 12, color: '#ff8b91' }}>{routeSlugError}</span>
+                    )}
                   </div>
 
                   <div className="admin-form-group">
@@ -762,8 +816,19 @@ export default function AdminWebsiteCmsPage() {
                   required
                   placeholder="e.g., press_kit"
                   value={newPageKey}
-                  onChange={(e) => setNewPageKey(e.target.value)}
+                  onChange={(e) => {
+                    const moderated = moderatePageKeyInput(e.target.value);
+                    setNewPageKey(moderated);
+                    if (newPageKeyError) {
+                      const check = validatePageKey(moderated);
+                      setNewPageKeyError(check.valid ? '' : check.error);
+                    }
+                  }}
+                  style={newPageKeyError ? { borderColor: '#ff8b91' } : undefined}
                 />
+                {newPageKeyError && (
+                  <span style={{ fontSize: 12, color: '#ff8b91' }}>{newPageKeyError}</span>
+                )}
               </div>
               <div className="admin-form-group">
                 <label className="admin-label">Page Title *</label>
@@ -782,8 +847,25 @@ export default function AdminWebsiteCmsPage() {
                   required
                   placeholder="/press-kit"
                   value={newPageSlug}
-                  onChange={(e) => setNewPageSlug(e.target.value)}
+                  onChange={(e) => {
+                    const moderated = moderateRouteSlugInput(e.target.value);
+                    setNewPageSlug(moderated);
+                    if (newPageSlugError) {
+                      const check = validateRouteSlug(moderated);
+                      setNewPageSlugError(check.valid ? '' : check.error);
+                    }
+                  }}
+                  onBlur={() => {
+                    const finalized = finalizeRouteSlug(newPageSlug);
+                    setNewPageSlug(finalized);
+                    const check = validateRouteSlug(finalized);
+                    setNewPageSlugError(check.valid ? '' : check.error);
+                  }}
+                  style={newPageSlugError ? { borderColor: '#ff8b91' } : undefined}
                 />
+                {newPageSlugError && (
+                  <span style={{ fontSize: 12, color: '#ff8b91' }}>{newPageSlugError}</span>
+                )}
               </div>
               <div className="admin-actions-row" style={{ justifyContent: 'flex-end' }}>
                 <button

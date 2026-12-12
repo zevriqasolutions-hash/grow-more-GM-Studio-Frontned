@@ -4,6 +4,7 @@ import authReducer from './slices/authSlice';
 import categoriesReducer from './slices/categoriesSlice';
 import cmsReducer from './slices/cmsSlice';
 import contentItemsReducer from './slices/contentItemsSlice';
+import publicCatalogReducer from './slices/publicCatalogSlice';
 import subcategoriesReducer from './slices/subcategoriesSlice';
 
 export const store = configureStore({
@@ -14,6 +15,7 @@ export const store = configureStore({
     contentItems: contentItemsReducer,
     cms: cmsReducer,
     admins: adminsReducer,
+    publicCatalog: publicCatalogReducer,
   },
 });
 

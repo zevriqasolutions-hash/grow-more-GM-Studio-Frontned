@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Edit2, Image as ImageIcon, Plus, Search, Trash2, Upload, X } from 'lucide-react';
+import { CheckCircle2, Edit2, Eye, EyeOff, Image as ImageIcon, Play, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
 import { validateImageFile, validateMediaUploadFile } from '../../utils/mediaValidation';
+import {
+  finalizeSlug,
+  moderateSlugInput,
+  validateSlug,
+} from '../../utils/slugValidation';
 import { fetchCategories } from '../../store/slices/categoriesSlice';
 import {
   clearContentItemsError,
@@ -75,6 +80,8 @@ export default function AdminCategoryDataPage() {
   const [pendingThumbnailFile, setPendingThumbnailFile] = useState(null);
   const [pendingThumbnailPreview, setPendingThumbnailPreview] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [previewItem, setPreviewItem] = useState(null);
+  const [slugError, setSlugError] = useState('');
 
   useEffect(() => {
     dispatch(fetchCategories({ limit: 100 }));
@@ -106,13 +113,29 @@ export default function AdminCategoryDataPage() {
 
   // Cleanup object URLs when changed or unmounted
   useEffect(() => {
-    return () => {
+    const handleOpenMediaPreview = (item) => {
+    if (!item.videoUrl && !item.posterUrl && !item.imageUrl) {
+      toast.info('No media uploaded to preview for this item.');
+      return;
+    }
+    setPreviewItem(item);
+  };
+
+  return () => {
       if (pendingMediaPreview) URL.revokeObjectURL(pendingMediaPreview);
     };
   }, [pendingMediaPreview]);
 
   useEffect(() => {
-    return () => {
+    const handleOpenMediaPreview = (item) => {
+    if (!item.videoUrl && !item.posterUrl && !item.imageUrl) {
+      toast.info('No media uploaded to preview for this item.');
+      return;
+    }
+    setPreviewItem(item);
+  };
+
+  return () => {
       if (pendingThumbnailPreview) URL.revokeObjectURL(pendingThumbnailPreview);
     };
   }, [pendingThumbnailPreview]);
@@ -146,6 +169,7 @@ export default function AdminCategoryDataPage() {
     dispatch(clearContentItemsError());
     resetPendingFiles();
     setEditingId(null);
+    setSlugError('');
     setForm({
       ...EMPTY_FORM,
       categoryId: filters.categoryId || (categories[0]?.id ? String(categories[0].id) : ''),
@@ -158,6 +182,7 @@ export default function AdminCategoryDataPage() {
     dispatch(clearContentItemsError());
     resetPendingFiles();
     setEditingId(item.id);
+    setSlugError('');
     setForm({
       categoryId: String(item.categoryId),
       subcategoryId: item.subcategoryId ? String(item.subcategoryId) : '',
@@ -222,6 +247,22 @@ export default function AdminCategoryDataPage() {
     setPendingThumbnailPreview(objectUrl);
   };
 
+  const handleSlugChange = (e) => {
+    const moderated = moderateSlugInput(e.target.value);
+    setForm((prev) => ({ ...prev, slug: moderated }));
+    if (slugError) {
+      const check = validateSlug(moderated, { required: Boolean(editingId), maxLength: 255 });
+      setSlugError(check.valid ? '' : check.error);
+    }
+  };
+
+  const handleSlugBlur = () => {
+    const finalized = finalizeSlug(form.slug);
+    setForm((prev) => ({ ...prev, slug: finalized }));
+    const check = validateSlug(finalized, { required: Boolean(editingId), maxLength: 255 });
+    setSlugError(check.valid ? '' : check.error);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -229,6 +270,17 @@ export default function AdminCategoryDataPage() {
       toast.warning('Please select a category.');
       return;
     }
+
+    const slugCheck = validateSlug(form.slug, {
+      required: Boolean(editingId),
+      maxLength: 255,
+    });
+    if (!slugCheck.valid) {
+      setSlugError(slugCheck.error);
+      toast.warning(slugCheck.error);
+      return;
+    }
+    setSlugError('');
 
     let parsedMetadata = {};
     if (form.metadataText.trim()) {
@@ -244,7 +296,7 @@ export default function AdminCategoryDataPage() {
       categoryId: Number(form.categoryId),
       subcategoryId: form.subcategoryId ? Number(form.subcategoryId) : null,
       title: form.title.trim(),
-      ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
+      ...(slugCheck.value ? { slug: slugCheck.value } : {}),
       subtitle: form.subtitle.trim() || null,
       description: form.description.trim() || null,
       client: form.client.trim() || null,
@@ -318,6 +370,14 @@ export default function AdminCategoryDataPage() {
 
   const activeVideoPreview =
     pendingMediaKind === 'video' ? pendingMediaPreview : form.existingVideoUrl;
+
+  const handleOpenMediaPreview = (item) => {
+    if (!item.videoUrl && !item.posterUrl && !item.imageUrl) {
+      toast.info('No media uploaded to preview for this item.');
+      return;
+    }
+    setPreviewItem(item);
+  };
 
   return (
     <div>
@@ -448,19 +508,19 @@ export default function AdminCategoryDataPage() {
                 <th>Media</th>
                 <th>Layout</th>
                 <th>Status</th>
-                <th>Actions</th>
+                {(canEdit || canDelete) && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center' }}>
+                  <td colSpan={canEdit || canDelete ? 7 : 6} style={{ textAlign: 'center' }}>
                     Loading content items...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: 'rgba(255,252,201,0.55)' }}>
+                  <td colSpan={canEdit || canDelete ? 7 : 6} style={{ textAlign: 'center', color: 'rgba(255,252,201,0.55)' }}>
                     No category items match your filters.
                   </td>
                 </tr>
@@ -469,12 +529,43 @@ export default function AdminCategoryDataPage() {
                   <tr key={item.id}>
                     <td>
                       <div className="admin-actions-row" style={{ flexWrap: 'nowrap' }}>
-                        {(item.posterUrl || item.imageUrl) && (
-                          <img
-                            src={item.posterUrl || item.imageUrl}
-                            alt={item.title}
-                            className="admin-thumb"
-                          />
+                        {(item.posterUrl || item.imageUrl || item.videoUrl) && (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenMediaPreview(item)}
+                            className="admin-tooltip"
+                            data-tooltip="Preview media"
+                            aria-label={`Preview media for ${item.title}`}
+                            style={{
+                              padding: 0,
+                              border: 'none',
+                              background: 'transparent',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              position: 'relative',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {item.posterUrl || item.imageUrl ? (
+                              <img
+                                src={item.posterUrl || item.imageUrl}
+                                alt={item.title}
+                                className="admin-thumb"
+                              />
+                            ) : (
+                              <div
+                                className="admin-thumb"
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  color: '#fff229',
+                                }}
+                              >
+                                <Play size={14} />
+                              </div>
+                            )}
+                          </button>
                         )}
                         <div>
                           <div style={{ fontWeight: 600, color: '#fff' }}>{item.title}</div>
@@ -500,7 +591,22 @@ export default function AdminCategoryDataPage() {
                       </div>
                     </td>
                     <td>
-                      <span className="admin-badge admin-badge-muted">{item.mediaType}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenMediaPreview(item)}
+                        className="admin-badge admin-badge-muted admin-tooltip"
+                        data-tooltip="Preview media"
+                        style={{
+                          cursor: 'pointer',
+                          border: '1px solid rgba(255, 252, 201, 0.16)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                        }}
+                      >
+                        {item.mediaType === 'video' ? <Play size={11} /> : <Eye size={11} />}
+                        <span>{item.mediaType}</span>
+                      </button>
                     </td>
                     <td>{item.homeSpan}</td>
                     <td>
@@ -508,44 +614,64 @@ export default function AdminCategoryDataPage() {
                         {item.status}
                       </span>
                     </td>
-                    <td>
-                      <div className="admin-actions-row">
-                        {canEdit && (
-                          <>
+                    {(canEdit || canDelete) && (
+                      <td>
+                        <div className="admin-actions-row" style={{ flexWrap: 'nowrap' }}>
+                          {canEdit && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(item)}
+                                className="admin-btn admin-btn-secondary admin-btn-icon admin-tooltip"
+                                data-tooltip="Edit item"
+                                aria-label={`Edit ${item.title}`}
+                              >
+                                <Edit2 size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleStatusChange(
+                                    item,
+                                    item.status === 'published' ? 'draft' : 'published'
+                                  )
+                                }
+                                className={`admin-btn admin-btn-icon admin-tooltip ${
+                                  item.status === 'published'
+                                    ? 'admin-btn-warning-subtle'
+                                    : 'admin-btn-success-subtle'
+                                }`}
+                                data-tooltip={
+                                  item.status === 'published' ? 'Unpublish item' : 'Publish item'
+                                }
+                                aria-label={
+                                  item.status === 'published'
+                                    ? `Unpublish ${item.title}`
+                                    : `Publish ${item.title}`
+                                }
+                              >
+                                {item.status === 'published' ? (
+                                  <EyeOff size={14} />
+                                ) : (
+                                  <CheckCircle2 size={14} />
+                                )}
+                              </button>
+                            </>
+                          )}
+                          {canDelete && (
                             <button
                               type="button"
-                              onClick={() => openEditModal(item)}
-                              className="admin-btn admin-btn-secondary admin-btn-sm"
+                              onClick={() => setDeleteTarget(item)}
+                              className="admin-btn admin-btn-danger admin-btn-icon admin-tooltip"
+                              data-tooltip="Delete item"
+                              aria-label={`Delete ${item.title}`}
                             >
-                              <Edit2 size={13} />
-                              <span>Edit</span>
+                              <Trash2 size={14} />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleStatusChange(
-                                  item,
-                                  item.status === 'published' ? 'draft' : 'published'
-                                )
-                              }
-                              className="admin-btn admin-btn-secondary admin-btn-sm"
-                            >
-                              {item.status === 'published' ? 'Unpublish' : 'Publish'}
-                            </button>
-                          </>
-                        )}
-                        {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(item)}
-                            className="admin-btn admin-btn-danger admin-btn-sm"
-                            aria-label={`Delete ${item.title}`}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -645,13 +771,25 @@ export default function AdminCategoryDataPage() {
                 </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-label">Slug (auto-generated if blank)</label>
+                  <label className="admin-label">
+                    {editingId ? 'Slug *' : 'Slug (auto-generated if blank)'}
+                  </label>
                   <input
                     className="admin-input"
+                    required={Boolean(editingId)}
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    placeholder="project-slug"
+                    onChange={handleSlugChange}
+                    onBlur={handleSlugBlur}
+                    placeholder="films-video-production"
+                    style={slugError ? { borderColor: '#ff8b91' } : undefined}
                   />
+                  {slugError ? (
+                    <span style={{ fontSize: 12, color: '#ff8b91' }}>{slugError}</span>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: 'rgba(255,252,201,0.52)' }}>
+                      Lowercase letters, numbers, and hyphens only.
+                    </span>
+                  )}
                 </div>
 
                 <div className="admin-form-group">
@@ -969,6 +1107,105 @@ export default function AdminCategoryDataPage() {
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {previewItem && (
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal" style={{ maxWidth: 820 }}>
+            <div className="admin-modal-header">
+              <div>
+                <h2 className="admin-modal-title">{previewItem.title}</h2>
+                <div style={{ fontSize: 12.5, color: 'rgba(255,252,201,0.65)', marginTop: 4 }}>
+                  {previewItem.categoryName}
+                  {previewItem.subcategoryName ? ` • ${previewItem.subcategoryName}` : ''}
+                  {` • ${previewItem.mediaType}`}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="admin-btn admin-btn-secondary admin-btn-sm"
+                aria-label="Close media preview"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {previewItem.videoUrl && (
+                <div>
+                  <div className="admin-label" style={{ marginBottom: 8 }}>
+                    Video Preview
+                  </div>
+                  <video
+                    src={previewItem.videoUrl}
+                    poster={previewItem.posterUrl || undefined}
+                    controls
+                    autoPlay
+                    playsInline
+                    style={{
+                      width: '100%',
+                      maxHeight: '56vh',
+                      borderRadius: 10,
+                      background: '#000',
+                      border: '1px solid rgba(255,252,201,0.14)',
+                    }}
+                  />
+                </div>
+              )}
+
+              {previewItem.imageUrl && (
+                <div>
+                  <div className="admin-label" style={{ marginBottom: 8 }}>
+                    Image Preview
+                  </div>
+                  <img
+                    src={previewItem.imageUrl}
+                    alt={previewItem.title}
+                    style={{
+                      width: '100%',
+                      maxHeight: '56vh',
+                      objectFit: 'contain',
+                      borderRadius: 10,
+                      background: '#09090d',
+                      border: '1px solid rgba(255,252,201,0.14)',
+                    }}
+                  />
+                </div>
+              )}
+
+              {previewItem.posterUrl && previewItem.posterUrl !== previewItem.imageUrl && (
+                <div>
+                  <div className="admin-label" style={{ marginBottom: 8 }}>
+                    {previewItem.videoUrl ? 'Thumbnail / Poster' : 'Poster Preview'}
+                  </div>
+                  <img
+                    src={previewItem.posterUrl}
+                    alt={`${previewItem.title} thumbnail`}
+                    style={{
+                      width: '100%',
+                      maxHeight: previewItem.videoUrl ? 220 : '56vh',
+                      objectFit: 'contain',
+                      borderRadius: 10,
+                      background: '#09090d',
+                      border: '1px solid rgba(255,252,201,0.14)',
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="admin-actions-row" style={{ justifyContent: 'flex-end', marginTop: 18 }}>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="admin-btn admin-btn-secondary"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

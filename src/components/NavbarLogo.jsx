@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
+import { resolveSiteInfo } from '../utils/publicSiteHelpers';
 
 export default function NavbarLogo() {
   const location = useLocation();
+  const siteInfoState = useSelector((state) => state.publicCatalog.site.siteInfo);
+  const brandName = resolveSiteInfo(siteInfoState).brandName;
   const isHome = location.pathname === '/';
   const logoRef = useRef(null);
   const baseWidthRef = useRef(null);
@@ -41,13 +45,13 @@ export default function NavbarLogo() {
   }, [isHome]);
 
   return (
-    <Link to="/" id="navbar-logo" ref={logoRef} className="logo container-pb" aria-label="Grow More Home">
+    <Link to="/" id="navbar-logo" ref={logoRef} className="logo container-pb" aria-label={`${brandName} Home`}>
       <div className="logo-animation-wrapper">
         <svg
           className={`brand-wordmark-svg ${isHome ? 'brand-wordmark-svg--animate' : ''}`}
           viewBox="0 0 640 140"
           role="img"
-          aria-label="Grow More"
+          aria-label={brandName}
           xmlns="http://www.w3.org/2000/svg"
         >
           <text
@@ -56,7 +60,7 @@ export default function NavbarLogo() {
             textAnchor="middle"
             className="brand-wordmark-text"
           >
-            Grow More
+            {brandName}
           </text>
         </svg>
       </div>

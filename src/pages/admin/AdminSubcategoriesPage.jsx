@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Edit2, Plus, Search, Trash2, X } from 'lucide-react';
+import { Ban, CheckCircle2, Edit2, Plus, Search, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
+import {
+  finalizeSlug,
+  moderateSlugInput,
+  validateSlug,
+} from '../../utils/slugValidation';
 import { fetchCategories } from '../../store/slices/categoriesSlice';
 import {
   clearSubcategoriesError,
@@ -39,6 +44,7 @@ export default function AdminSubcategoriesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [slugError, setSlugError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
@@ -68,6 +74,7 @@ export default function AdminSubcategoriesPage() {
       return;
     }
     setEditingId(null);
+    setSlugError('');
     setForm({
       ...EMPTY_FORM,
       categoryId: categoryFilter || (categories[0]?.id ? String(categories[0].id) : ''),
@@ -78,6 +85,7 @@ export default function AdminSubcategoriesPage() {
   const openEditModal = (sub) => {
     dispatch(clearSubcategoriesError());
     setEditingId(sub.id);
+    setSlugError('');
     setForm({
       categoryId: String(sub.categoryId),
       name: sub.name,
@@ -89,6 +97,22 @@ export default function AdminSubcategoriesPage() {
     setModalOpen(true);
   };
 
+  const handleSlugChange = (e) => {
+    const moderated = moderateSlugInput(e.target.value);
+    setForm((prev) => ({ ...prev, slug: moderated }));
+    if (slugError) {
+      const check = validateSlug(moderated, { required: Boolean(editingId), maxLength: 140 });
+      setSlugError(check.valid ? '' : check.error);
+    }
+  };
+
+  const handleSlugBlur = () => {
+    const finalized = finalizeSlug(form.slug);
+    setForm((prev) => ({ ...prev, slug: finalized }));
+    const check = validateSlug(finalized, { required: Boolean(editingId), maxLength: 140 });
+    setSlugError(check.valid ? '' : check.error);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -97,10 +121,21 @@ export default function AdminSubcategoriesPage() {
       return;
     }
 
+    const slugCheck = validateSlug(form.slug, {
+      required: Boolean(editingId),
+      maxLength: 140,
+    });
+    if (!slugCheck.valid) {
+      setSlugError(slugCheck.error);
+      toast.warning(slugCheck.error);
+      return;
+    }
+    setSlugError('');
+
     const payload = {
       categoryId: Number(form.categoryId),
       name: form.name.trim(),
-      ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
+      ...(slugCheck.value ? { slug: slugCheck.value } : {}),
       description: form.description.trim() || null,
       sortOrder: Number(form.sortOrder) || 0,
       status: form.status,
@@ -233,8 +268,7 @@ export default function AdminSubcategoriesPage() {
                 <th>Order</th>
                 <th>Name</th>
                 <th>Parent Category</th>
-                <th>Slug</th>
-                <th>Items</th>
+                <th>Display Count</th>
                 <th>Status</th>
                 {(canEdit || canDelete) && <th>Actions</th>}
               </tr>
@@ -242,14 +276,14 @@ export default function AdminSubcategoriesPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={canEdit || canDelete ? 7 : 6} style={{ textAlign: 'center' }}>
+                  <td colSpan={canEdit || canDelete ? 6 : 5} style={{ textAlign: 'center' }}>
                     Loading subcategories...
                   </td>
                 </tr>
               ) : subcategories.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={canEdit || canDelete ? 7 : 6}
+                    colSpan={canEdit || canDelete ? 6 : 5}
                     style={{ textAlign: 'center', color: 'rgba(255,252,201,0.55)' }}
                   >
                     No subcategories found.
@@ -279,10 +313,7 @@ export default function AdminSubcategoriesPage() {
                     <td>
                       <span className="admin-badge admin-badge-muted">{sub.categoryName}</span>
                     </td>
-                    <td>
-                      <code>{sub.slug}</code>
-                    </td>
-                    <td>{sub.itemCount}</td>
+                    <td>{sub.itemCount ?? 0}</td>
                     <td>
                       <span
                         className={`admin-badge ${
@@ -300,17 +331,36 @@ export default function AdminSubcategoriesPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(sub)}
-                                className="admin-btn admin-btn-secondary admin-btn-sm"
+                                className="admin-btn admin-btn-secondary admin-btn-icon admin-tooltip"
+                                data-tooltip="Edit subcategory"
+                                aria-label={`Edit ${sub.name}`}
                               >
-                                <Edit2 size={13} />
-                                <span>Edit</span>
+                                <Edit2 size={14} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleToggleStatus(sub)}
-                                className="admin-btn admin-btn-secondary admin-btn-sm"
+                                className={`admin-btn admin-btn-icon admin-tooltip ${
+                                  sub.status === 'active'
+                                    ? 'admin-btn-warning-subtle'
+                                    : 'admin-btn-success-subtle'
+                                }`}
+                                data-tooltip={
+                                  sub.status === 'active'
+                                    ? 'Deactivate subcategory'
+                                    : 'Activate subcategory'
+                                }
+                                aria-label={
+                                  sub.status === 'active'
+                                    ? `Deactivate ${sub.name}`
+                                    : `Activate ${sub.name}`
+                                }
                               >
-                                {sub.status === 'active' ? 'Deactivate' : 'Activate'}
+                                {sub.status === 'active' ? (
+                                  <Ban size={14} />
+                                ) : (
+                                  <CheckCircle2 size={14} />
+                                )}
                               </button>
                             </>
                           )}
@@ -318,10 +368,11 @@ export default function AdminSubcategoriesPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteRequest(sub)}
-                              className="admin-btn admin-btn-danger admin-btn-sm"
+                              className="admin-btn admin-btn-danger admin-btn-icon admin-tooltip"
+                              data-tooltip="Delete subcategory"
                               aria-label={`Delete ${sub.name}`}
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={14} />
                             </button>
                           )}
                         </div>
@@ -382,13 +433,25 @@ export default function AdminSubcategoriesPage() {
                 </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-label">Slug (auto-generated if blank)</label>
+                  <label className="admin-label">
+                    {editingId ? 'Slug *' : 'Slug (auto-generated if blank)'}
+                  </label>
                   <input
                     className="admin-input"
+                    required={Boolean(editingId)}
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    placeholder="commercials"
+                    onChange={handleSlugChange}
+                    onBlur={handleSlugBlur}
+                    placeholder="films-video-production"
+                    style={slugError ? { borderColor: '#ff8b91' } : undefined}
                   />
+                  {slugError ? (
+                    <span style={{ fontSize: 12, color: '#ff8b91' }}>{slugError}</span>
+                  ) : (
+                    <span style={{ fontSize: 11.5, color: 'rgba(255,252,201,0.52)' }}>
+                      Lowercase letters, numbers, and hyphens only.
+                    </span>
+                  )}
                 </div>
 
                 <div className="admin-form-group">

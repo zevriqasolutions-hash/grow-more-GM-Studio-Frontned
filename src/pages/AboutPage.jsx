@@ -1,12 +1,45 @@
 import { useEffect, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import Swiper from 'swiper';
 import 'swiper/css';
 import { ABOUT_PAGE } from '../data/siteData';
 import ParallaxSticker from '../components/ParallaxSticker';
 import Footer from '../components/Footer';
+import { fetchPublicCmsPage } from '../store/slices/publicCatalogSlice';
+import { getThemeClass, normalizeParagraphs } from '../utils/publicSiteHelpers';
 
 export default function AboutPage() {
+  const dispatch = useDispatch();
+  const pageEntry = useSelector((state) => state.publicCatalog.pagesByKey.about);
+  const page = pageEntry?.page;
+  const content = page?.content || {};
+
+  const title = page?.title || ABOUT_PAGE.title;
+  const themeClass = getThemeClass(page?.theme, 'wisteria');
+  const heroImage = content.heroImage || ABOUT_PAGE.heroImage;
+  const topSticker = content.topSticker || ABOUT_PAGE.topSticker;
+  const bottomSticker = content.bottomSticker || ABOUT_PAGE.bottomSticker;
+  const paragraphs = normalizeParagraphs(content.paragraphs, ABOUT_PAGE.paragraphs);
+  const btsGallery =
+    Array.isArray(content.btsGallery) && content.btsGallery.length > 0
+      ? content.btsGallery
+      : ABOUT_PAGE.btsGallery;
+  const capabilities =
+    Array.isArray(content.capabilities) && content.capabilities.length > 0
+      ? content.capabilities
+      : ABOUT_PAGE.capabilities;
+
   const swiperRef = useRef(null);
+
+  useEffect(() => {
+    dispatch(fetchPublicCmsPage('about'));
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (page?.seoTitle) {
+      document.title = page.seoTitle;
+    }
+  }, [page?.seoTitle]);
 
   useEffect(() => {
     if (!swiperRef.current) return;
@@ -43,25 +76,27 @@ export default function AboutPage() {
       container.removeEventListener('click', onClick);
       swiper.destroy(true, true);
     };
-  }, []);
+  }, [btsGallery.length]);
 
   return (
-    <main className="transition-fade theme-wisteria">
+    <main className={`transition-fade ${themeClass}`}>
       <div className="container-pb subpage-wrap">
         <div className="pb-grid-12" style={{ rowGap: '30px' }}>
           <div className="pb-span-full">
-            <h1 className="page-title-xl forced-condensed">{ABOUT_PAGE.title}</h1>
+            <h1 className="page-title-xl forced-condensed">{title}</h1>
           </div>
 
           <div className="pb-span-full" style={{ position: 'relative', marginBottom: '90px' }}>
             <div className="about-hero-frame">
-              <img src={ABOUT_PAGE.heroImage} alt="Grow More Behind The Scenes" />
+              <img src={heroImage} alt="Grow More Behind The Scenes" />
             </div>
-            <ParallaxSticker
-              src={ABOUT_PAGE.topSticker}
-              alt="Minding your business sticker"
-              className="about-minding-sticker"
-            />
+            {topSticker && (
+              <ParallaxSticker
+                src={topSticker}
+                alt="Minding your business sticker"
+                className="about-minding-sticker"
+              />
+            )}
           </div>
         </div>
 
@@ -79,7 +114,7 @@ export default function AboutPage() {
               lineHeight: 1.3,
             }}
           >
-            {ABOUT_PAGE.paragraphs.map((p, idx) => (
+            {paragraphs.map((p, idx) => (
               <p key={idx} style={{ fontWeight: p.bold ? 700 : 300 }}>
                 {p.text}
               </p>
@@ -92,7 +127,7 @@ export default function AboutPage() {
         <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative' }}>
           <div className="about-swiper" ref={swiperRef}>
             <div className="swiper-wrapper">
-              {ABOUT_PAGE.btsGallery.map((imgUrl, idx) => (
+              {btsGallery.map((imgUrl, idx) => (
                 <div className="swiper-slide" key={idx}>
                   <div
                     style={{
@@ -123,13 +158,15 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div style={{ position: 'relative', height: '140px' }}>
-            <ParallaxSticker
-              src={ABOUT_PAGE.bottomSticker}
-              alt="Signature sticker"
-              className="about-minding-sticker"
-            />
-          </div>
+          {bottomSticker && (
+            <div style={{ position: 'relative', height: '140px' }}>
+              <ParallaxSticker
+                src={bottomSticker}
+                alt="Signature sticker"
+                className="about-minding-sticker"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -141,13 +178,13 @@ export default function AboutPage() {
             gap: '30px',
           }}
         >
-          {ABOUT_PAGE.capabilities.map((cap) => (
+          {capabilities.map((cap) => (
             <div key={cap.title} style={{ fontSize: '22px', lineHeight: 1.3 }}>
               <h2 className="forced-condensed" style={{ fontWeight: 700, marginBottom: '10px' }}>
                 {cap.title}
               </h2>
               <div className="forced-condensed">
-                {cap.items.map((item) => (
+                {(cap.items || []).map((item) => (
                   <p key={item}>{item}</p>
                 ))}
               </div>
@@ -156,7 +193,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <Footer darkText />
+      <Footer darkText={page?.theme !== 'dark'} />
     </main>
   );
 }

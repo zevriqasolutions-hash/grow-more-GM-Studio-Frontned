@@ -1,111 +1,68 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FILMS_ARCHIVE } from '../data/projects';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import Footer from '../components/Footer';
+import SubcategoryItemGrid from '../components/SubcategoryItemGrid';
+import { fetchPublicCategoryBySlug } from '../store/slices/publicCatalogSlice';
+import { getThemeClass } from '../utils/publicSiteHelpers';
 
-const PAGE_SIZE = 12;
+export default function FilmsPage({
+  title,
+  categorySlug,
+}) {
+  const { slug: routeSlug } = useParams();
+  const resolvedSlug = categorySlug || routeSlug || 'films-video-production';
 
-function FilmArchiveCard({ film, index }) {
-  const handleEnter = (e) => {
-    const vid = e.currentTarget.querySelector('video');
-    if (vid) vid.play().catch(() => {});
-  };
-
-  const handleLeave = (e) => {
-    const vid = e.currentTarget.querySelector('video');
-    if (vid) vid.pause();
-  };
-
-  const delay = index >= PAGE_SIZE ? `${(index - PAGE_SIZE) * 0.1}s` : '0s';
-
-  return (
-    <Link
-      to={film.to}
-      className={`film-card ${index >= PAGE_SIZE ? 'fade-in' : ''}`}
-      style={index >= PAGE_SIZE ? { animationDelay: delay } : undefined}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-    >
-      <div className="film-card-media">
-        <img src={film.posterUrl} alt={film.title} loading="lazy" />
-        {film.videoUrl && (
-          <video
-            className="video-thumb"
-            muted
-            playsInline
-            loop
-            preload="none"
-            src={film.videoUrl}
-          />
-        )}
-      </div>
-      <div>
-        <h2 className="stretched-link forced-condensed">{film.title}</h2>
-      </div>
-    </Link>
-  );
-}
-
-export default function FilmsPage({ title = 'Films' }) {
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const hasMore = visibleCount < FILMS_ARCHIVE.length;
-
-  const loadMore = () => {
-    setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, FILMS_ARCHIVE.length));
+  const dispatch = useDispatch();
+  const entry = useSelector((state) => state.publicCatalog.byCategorySlug[resolvedSlug]) || {
+    category: null,
+    subcategories: [],
+    uncategorizedItems: [],
+    loading: true,
+    error: null,
   };
 
   useEffect(() => {
-    if (!hasMore) return;
+    if (resolvedSlug) {
+      dispatch(fetchPublicCategoryBySlug(resolvedSlug));
+    }
+  }, [dispatch, resolvedSlug]);
 
-    let timer = null;
-    const onScroll = () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (window.scrollY + window.innerHeight > document.body.scrollHeight - 500) {
-          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, FILMS_ARCHIVE.length));
-        }
-      }, 100);
-    };
+  const resolvedTitle = title || entry.category?.name || 'Films';
+  const themeClass = getThemeClass(entry.category?.theme, 'dark');
+  const isLightTheme = entry.category?.theme === 'ivory' || entry.category?.theme === 'wisteria';
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      if (timer) clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [hasMore]);
+  useEffect(() => {
+    if (!title && entry.category?.name) {
+      document.title = `${entry.category.name} • Grow More`;
+    }
+  }, [title, entry.category?.name]);
 
   return (
-    <main className="transition-fade theme-dark">
+    <main className={`transition-fade ${themeClass}`}>
       <div className="container-pb subpage-wrap">
         <div className="pb-grid-12">
           <div className="pb-span-full" style={{ marginBottom: '40px' }}>
-            <h1 className="page-title-xl forced-condensed">{title}</h1>
+            <h1 className="page-title-xl forced-condensed">{resolvedTitle}</h1>
+            {entry.category?.description && (
+              <p className="forced-condensed" style={{ fontSize: '20px', opacity: 0.78, marginTop: '14px' }}>
+                {entry.category.description}
+              </p>
+            )}
           </div>
 
           <div className="pb-span-full">
-            <div id="films-container" className="films-grid">
-              {FILMS_ARCHIVE.slice(0, visibleCount).map((film, index) => (
-                <FilmArchiveCard key={film.slug} film={film} index={index} />
-              ))}
-            </div>
-
-            {hasMore && (
-              <div style={{ marginTop: '60px' }}>
-                <button
-                  type="button"
-                  id="load-more-btn"
-                  className="forced-condensed"
-                  onClick={loadMore}
-                >
-                  Load More +
-                </button>
-              </div>
-            )}
+            <SubcategoryItemGrid
+              subcategories={entry.subcategories}
+              uncategorizedItems={entry.uncategorizedItems}
+              loading={entry.loading}
+              error={entry.error}
+            />
           </div>
         </div>
       </div>
 
-      <Footer />
+      <Footer darkText={isLightTheme} />
     </main>
   );
 }

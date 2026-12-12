@@ -101,6 +101,9 @@
 
 .project-card--full {
   grid-column: span 6 / span 6;
+  width: 70%;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @media screen and (min-width: 768px) {
@@ -182,18 +185,6 @@
   align-items: stretch;
 }
 
-@media screen and (min-width: 768px) {
-  .project-split-layout {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-}
-
-@media screen and (min-width: 1024px) {
-  .project-split-layout {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
 .project-split-media {
   grid-column: span 6 / span 6;
 }
@@ -208,12 +199,20 @@
 }
 
 @media screen and (min-width: 768px) {
+  .project-split-layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+
+  .project-card--split-right .project-split-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  }
+
   .project-split-media {
-    grid-column: span 6 / span 6;
+    grid-column: auto;
   }
 
   .project-side-info {
-    grid-column: span 2 / span 2;
+    grid-column: auto;
     padding: 8px 0;
   }
 
@@ -227,12 +226,7 @@
 }
 
 @media screen and (min-width: 1024px) {
-  .project-split-media {
-    grid-column: span 9 / span 9;
-  }
-
   .project-side-info {
-    grid-column: span 3 / span 3;
     padding: 12px 0;
   }
 }

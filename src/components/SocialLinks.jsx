@@ -1,4 +1,6 @@
-import { isActiveUrl, parseContactList, SITE_INFO } from '../data/siteData';
+import { useSelector } from 'react-redux';
+import { isActiveUrl } from '../data/siteData';
+import { resolveSiteInfo } from '../utils/publicSiteHelpers';
 import {
   FacebookSvg,
   InstagramSvg,
@@ -17,11 +19,12 @@ const SOCIAL_ITEMS = [
 ];
 
 export default function SocialLinks({ className = '' }) {
-  const emails = parseContactList(SITE_INFO.email);
-  const primaryEmail = emails[0];
+  const siteInfoState = useSelector((state) => state.publicCatalog.site.siteInfo);
+  const siteInfo = resolveSiteInfo(siteInfoState);
+  const primaryEmail = siteInfo.emails[0];
 
   const activeSocials = SOCIAL_ITEMS.filter((item) =>
-    isActiveUrl(SITE_INFO[item.key])
+    isActiveUrl(siteInfo.socialLinks[item.key])
   );
 
   return (
@@ -44,7 +47,7 @@ export default function SocialLinks({ className = '' }) {
           <a
             aria-label={label}
             className="social-icon-link"
-            href={SITE_INFO[key]}
+            href={siteInfo.socialLinks[key]}
             target="_blank"
             rel="noreferrer"
           >

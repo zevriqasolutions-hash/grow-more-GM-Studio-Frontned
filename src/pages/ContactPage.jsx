@@ -1,28 +1,59 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   CONTACT_PAGE,
   formatTelHref,
   isActiveUrl,
-  parseContactList,
-  SITE_INFO,
 } from '../data/siteData';
 import { ArrowPair } from '../components/Icons';
 import Footer from '../components/Footer';
+import { fetchPublicCmsPage } from '../store/slices/publicCatalogSlice';
+import { getThemeClass, resolveSiteInfo } from '../utils/publicSiteHelpers';
 
 export default function ContactPage() {
-  const emails = parseContactList(SITE_INFO.email);
-  const phones = parseContactList(SITE_INFO.phone);
-  const ctaHref = isActiveUrl(SITE_INFO.typeformUrl)
-    ? SITE_INFO.typeformUrl
+  const dispatch = useDispatch();
+  const pageEntry = useSelector((state) => state.publicCatalog.pagesByKey.contact);
+  const siteInfoState = useSelector((state) => state.publicCatalog.site.siteInfo);
+
+  useEffect(() => {
+    dispatch(fetchPublicCmsPage('contact'));
+  }, [dispatch]);
+
+  const page = pageEntry?.page;
+  const content = page?.content || {};
+
+  useEffect(() => {
+    if (page?.seoTitle) {
+      document.title = page.seoTitle;
+    }
+  }, [page?.seoTitle]);
+
+  const siteInfo = resolveSiteInfo(siteInfoState);
+  const emails = siteInfo.emails;
+  const phones = siteInfo.phones;
+  const offices = siteInfo.offices;
+  const typeformUrl = siteInfo.socialLinks.typeformUrl;
+
+  const title = page?.title || CONTACT_PAGE.title;
+  const themeClass = getThemeClass(page?.theme, 'dark');
+  const headline = content.headline || CONTACT_PAGE.headline;
+  const ctaLabel = content.ctaLabel || CONTACT_PAGE.ctaLabel;
+  const contactPrompt = content.contactPrompt || CONTACT_PAGE.contactPrompt;
+  const officesPrompt = content.officesPrompt || CONTACT_PAGE.officesPrompt;
+  const image = content.image || CONTACT_PAGE.image;
+
+  const ctaHref = isActiveUrl(typeformUrl)
+    ? typeformUrl
     : emails[0]
       ? `mailto:${emails[0]}`
       : '#';
 
   return (
-    <main className="transition-fade theme-dark" style={{ minHeight: '100vh' }}>
+    <main className={`transition-fade ${themeClass}`} style={{ minHeight: '100vh' }}>
       <div className="container-pb subpage-wrap">
         <div style={{ marginBottom: '60px' }}>
           <h1 className="page-title-xl forced-condensed" style={{ marginBottom: '40px' }}>
-            {CONTACT_PAGE.title}
+            {title}
           </h1>
           <p
             className="font-georgia forced-condensed"
@@ -32,16 +63,16 @@ export default function ContactPage() {
               marginBottom: '36px',
             }}
           >
-            {CONTACT_PAGE.headline}
+            {headline}
           </p>
           <a
             className="link-w-arrow"
-            target={isActiveUrl(SITE_INFO.typeformUrl) ? '_blank' : undefined}
-            rel={isActiveUrl(SITE_INFO.typeformUrl) ? 'noreferrer' : undefined}
+            target={isActiveUrl(typeformUrl) ? '_blank' : undefined}
+            rel={isActiveUrl(typeformUrl) ? 'noreferrer' : undefined}
             href={ctaHref}
           >
             <span className="forced-condensed" style={{ display: 'block' }}>
-              {CONTACT_PAGE.ctaLabel}
+              {ctaLabel}
             </span>
             <ArrowPair />
           </a>
@@ -56,7 +87,7 @@ export default function ContactPage() {
               >
                 <div>
                   <p style={{ marginBottom: '16px' }}>
-                    {CONTACT_PAGE.contactPrompt}
+                    {contactPrompt}
                   </p>
                   {emails.length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '16px' }}>
@@ -80,14 +111,24 @@ export default function ContactPage() {
 
                 <div>
                   <p style={{ marginBottom: '16px' }}>
-                    {CONTACT_PAGE.officesPrompt}
+                    {officesPrompt}
                   </p>
-                  {SITE_INFO.offices.map((office) => (
-                    <p key={office.label} style={{ marginBottom: '8px' }}>
-                      <a href={office.url} target="_blank" rel="noreferrer">
-                        <strong>{office.label}</strong>
-                      </a>
-                    </p>
+                  {offices.map((office, idx) => (
+                    <div key={`${office.label}-${idx}`} style={{ marginBottom: '10px' }}>
+                      {isActiveUrl(office.url) && /^https?:\/\//i.test(office.url) ? (
+                        <a href={office.url} target="_blank" rel="noreferrer">
+                          <strong>{office.label}</strong>
+                          {office.address ? <div>{office.address}</div> : null}
+                        </a>
+                      ) : (
+                        <div>
+                          <strong>{office.label}</strong>
+                          {(office.address || office.url) && (
+                            <div style={{ opacity: 0.85 }}>{office.address || office.url}</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
@@ -95,7 +136,7 @@ export default function ContactPage() {
 
             <div style={{ position: 'relative', minHeight: '360px' }}>
               <img
-                src={CONTACT_PAGE.image}
+                src={image}
                 alt="Grow More Studio"
                 style={{
                   width: '100%',
@@ -109,7 +150,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <Footer />
+      <Footer darkText={page?.theme === 'ivory' || page?.theme === 'wisteria'} />
     </main>
   );
 }

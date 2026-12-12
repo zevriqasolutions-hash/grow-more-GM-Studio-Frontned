@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../data/siteData';
 import { BrandMarkSvg } from './Icons';
@@ -6,6 +7,8 @@ import SocialLinks from './SocialLinks';
 
 export default function OverlayMenu({ isOpen, onToggle, onClose }) {
   const location = useLocation();
+  const { navigation, loaded } = useSelector((state) => state.publicCatalog.site);
+  const navLinks = loaded && navigation.length > 0 ? navigation : NAV_LINKS;
 
   useEffect(() => {
     onClose();
@@ -36,8 +39,8 @@ export default function OverlayMenu({ isOpen, onToggle, onClose }) {
         <div className="overlay-menu-inner container-pb">
           <div>
             <ul>
-              {NAV_LINKS.map((item) => (
-                <li key={item.to}>
+              {navLinks.map((item) => (
+                <li key={`${item.to}-${item.label}`}>
                   <Link
                     to={item.to}
                     onClick={onClose}
