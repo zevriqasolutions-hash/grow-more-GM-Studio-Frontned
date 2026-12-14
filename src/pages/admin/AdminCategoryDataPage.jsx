@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { CheckCircle2, Edit2, Eye, EyeOff, Image as ImageIcon, Play, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
+import AdminSaveButton from '../../components/admin/AdminSaveButton';
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
 import { validateImageFile, validateMediaUploadFile } from '../../utils/mediaValidation';
 import {
@@ -1082,15 +1083,14 @@ export default function AdminCategoryDataPage() {
                 >
                   Cancel
                 </button>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                  {saving
-                    ? pendingMediaFile || pendingThumbnailFile
-                      ? 'Uploading & Saving...'
-                      : 'Saving...'
-                    : editingId
-                      ? 'Save Changes'
-                      : 'Create Item'}
-                </button>
+                <AdminSaveButton
+                  saving={saving}
+                  hasMedia={Boolean(pendingMediaFile || pendingThumbnailFile)}
+                  idleLabel={editingId ? 'Save Changes' : 'Create Item'}
+                  savingLabel="Saving..."
+                  uploadLabel="Uploading..."
+                  processingLabel="Processing & Saving..."
+                />
               </div>
             </form>
           </div>

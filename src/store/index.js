@@ -5,6 +5,7 @@ import categoriesReducer from './slices/categoriesSlice';
 import cmsReducer from './slices/cmsSlice';
 import contentItemsReducer from './slices/contentItemsSlice';
 import publicCatalogReducer from './slices/publicCatalogSlice';
+import saveProgressReducer from './slices/saveProgressSlice';
 import subcategoriesReducer from './slices/subcategoriesSlice';
 
 export const store = configureStore({
@@ -16,6 +17,7 @@ export const store = configureStore({
     cms: cmsReducer,
     admins: adminsReducer,
     publicCatalog: publicCatalogReducer,
+    saveProgress: saveProgressReducer,
   },
 });
 

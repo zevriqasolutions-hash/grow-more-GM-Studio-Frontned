@@ -23,10 +23,10 @@ export default function AdminLoginPage() {
   const redirectTo = location.state?.from || '/admin';
 
   useEffect(() => {
-    if (!initialized) {
+    if (!initialized && !loading) {
       dispatch(initializeAdminSession());
     }
-  }, [dispatch, initialized]);
+  }, [dispatch, initialized, loading]);
 
   useEffect(() => {
     if (isAuthenticated) {

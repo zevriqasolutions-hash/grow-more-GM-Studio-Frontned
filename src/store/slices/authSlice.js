@@ -37,6 +37,12 @@ export const initializeAdminSession = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue(extractApiError(error));
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const auth = getState()?.auth;
+      return !auth?.initialized && !auth?.loading && !auth?.accessToken;
+    },
   }
 );
 

@@ -469,17 +469,6 @@ export const CONTACT_PAGE = {
   image: 'https://purplebrain.co/wp-content/uploads/2025/04/contact_image_pb.png',
 };
 
-export const MANIFESTO_PAGE = {
-  title: 'A New Era',
-  heroImage: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-1.jpg',
-  paragraphs: [
-    'This year marks a bold new era for Grow More—one of elevation and renewed purpose. It’s the same brain, with a new mindset.',
-    'We invite you to watch our manifesto video, a reflection of our passion, growth, and the incredible moments we’ve shared.',
-    'We didn’t change the story—we changed how we tell it. Welcome to the new us.',
-  ],
-  videoUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/Purple-Brain-Manifesto-2.mp4',
-};
-
 export const DISCIPLINE_PAGES = {
   photography: {
     title: 'Photography',
@@ -628,12 +617,6 @@ export const DISCIPLINE_PAGES = {
         videoUrl:
           'https://player.vimeo.com/progressive_redirect/playback/1075034830/rendition/1080p/file.mp4?loc=external&log_user=0&signature=e46d7dd3fe36fa1ca3b3f1238e0900a898471f96fe00acf7e949e3d40ab35e49',
         to: '/films/mot-seasons',
-      },
-      {
-        title: 'AI Concept & Story Lab',
-        subtitle: 'Generative Look-Dev & Pre-Vis',
-        posterUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-1.jpg',
-        to: '/manifesto',
       },
     ],
     capabilities: [

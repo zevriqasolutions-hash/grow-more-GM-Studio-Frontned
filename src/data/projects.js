@@ -121,18 +121,6 @@ export const PROJECTS = [
       'A Saudi National Day tribute honoring the people, grit, and natural wealth shaping the Kingdom’s future.',
   },
   {
-    slug: 'manifesto',
-    title: 'A New Era',
-    category: 'News',
-    homeSpan: 'left-9',
-    to: '/manifesto',
-    imageUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-2.jpg',
-    posterUrl: 'https://purplebrain.co/wp-content/uploads/2021/02/MANIFESTO-2.jpg',
-    isNews: true,
-    description:
-      'Same creative soul, sharper mindset—introducing our renewed vision for bold, enduring visual storytelling.',
-  },
-  {
     slug: 'goody-create-full-range',
     title: 'Goody Create Full Range',
     category: 'Films',

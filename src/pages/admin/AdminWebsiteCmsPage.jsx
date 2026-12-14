@@ -1,27 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Plus, Save, Trash2, X } from 'lucide-react';
+import { Image as ImageIcon, Plus, Save, Trash2, Upload, Video } from 'lucide-react';
 import { toast } from 'sonner';
-import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
+import AdminSaveButton from '../../components/admin/AdminSaveButton';
+import { validateImageFile, validateVideoFile } from '../../utils/mediaValidation';
 import {
   finalizeRouteSlug,
-  moderatePageKeyInput,
   moderateRouteSlugInput,
-  validatePageKey,
   validateRouteSlug,
 } from '../../utils/slugValidation';
 import {
   clearCmsError,
-  deleteCmsPage,
   fetchCmsPages,
   fetchSiteSettings,
   saveCmsPage,
   saveSiteSetting,
 } from '../../store/slices/cmsSlice';
 
+function formatFileSize(bytes) {
+  if (!bytes) return '0 B';
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1) return `${mb.toFixed(2)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
 export default function AdminWebsiteCmsPage() {
   const dispatch = useDispatch();
-  const { pages, settings, loading, saving, error } = useSelector((state) => state.cms);
+  const { pages, settings, loading, saving, error } = useSelector(
+    (state) => state.cms
+  );
   const { admin } = useSelector((state) => state.auth);
 
   const canEditPages = ['super_admin', 'admin', 'editor'].includes(admin?.role);
@@ -38,14 +45,32 @@ export default function AdminWebsiteCmsPage() {
     seoDescription: '',
     contentText: '{}',
   });
-  const [newPageModal, setNewPageModal] = useState(false);
-  const [deletePageTarget, setDeletePageTarget] = useState(null);
-  const [newPageKey, setNewPageKey] = useState('');
-  const [newPageTitle, setNewPageTitle] = useState('');
-  const [newPageSlug, setNewPageSlug] = useState('');
   const [routeSlugError, setRouteSlugError] = useState('');
-  const [newPageKeyError, setNewPageKeyError] = useState('');
-  const [newPageSlugError, setNewPageSlugError] = useState('');
+
+  // Home page Cloudinary media & alt text state
+  const [homeMedia, setHomeMedia] = useState({
+    heroShowreelUrl: '',
+    heroShowreelAlt: '',
+    aboutImage: '',
+    aboutImageAlt: '',
+  });
+  const [pendingBannerVideo, setPendingBannerVideo] = useState(null);
+  const [pendingBannerPreview, setPendingBannerPreview] = useState('');
+  const [pendingAboutImage, setPendingAboutImage] = useState(null);
+  const [pendingAboutPreview, setPendingAboutPreview] = useState('');
+
+  // Contact Us page structured CMS data & Cloudinary image state
+  const [contactMedia, setContactMedia] = useState({
+    headline: '',
+    ctaLabel: '',
+    ctaUrl: '',
+    contactPrompt: '',
+    officesPrompt: '',
+    image: '',
+    imageAlt: '',
+  });
+  const [pendingContactImage, setPendingContactImage] = useState(null);
+  const [pendingContactPreview, setPendingContactPreview] = useState('');
 
   // Site info state
   const [siteInfo, setSiteInfo] = useState({
@@ -62,9 +87,6 @@ export default function AdminWebsiteCmsPage() {
     offices: [{ label: 'Saudi Arabia', address: '' }],
   });
 
-  // Navigation links state
-  const [navLinks, setNavLinks] = useState([]);
-
   useEffect(() => {
     dispatch(fetchCmsPages());
     dispatch(fetchSiteSettings());
@@ -76,15 +98,174 @@ export default function AdminWebsiteCmsPage() {
     }
   }, [error]);
 
-  const currentPage = useMemo(
-    () => pages.find((p) => p.pageKey === selectedPageKey) || pages[0] || null,
-    [pages, selectedPageKey]
+  const visiblePages = useMemo(
+    () => pages.filter((p) => p.pageKey !== 'manifesto'),
+    [pages]
   );
+
+  const currentPage = useMemo(
+    () => visiblePages.find((p) => p.pageKey === selectedPageKey) || visiblePages[0] || null,
+    [visiblePages, selectedPageKey]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (pendingBannerPreview) URL.revokeObjectURL(pendingBannerPreview);
+    };
+  }, [pendingBannerPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingAboutPreview) URL.revokeObjectURL(pendingAboutPreview);
+    };
+  }, [pendingAboutPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingContactPreview) URL.revokeObjectURL(pendingContactPreview);
+    };
+  }, [pendingContactPreview]);
+
+  const clearPendingHomeMedia = () => {
+    if (pendingBannerPreview) URL.revokeObjectURL(pendingBannerPreview);
+    if (pendingAboutPreview) URL.revokeObjectURL(pendingAboutPreview);
+    if (pendingContactPreview) URL.revokeObjectURL(pendingContactPreview);
+    setPendingBannerVideo(null);
+    setPendingBannerPreview('');
+    setPendingAboutImage(null);
+    setPendingAboutPreview('');
+    setPendingContactImage(null);
+    setPendingContactPreview('');
+  };
+
+  const syncHomeMediaIntoJson = (patch) => {
+    setHomeMedia((prev) => {
+      const next = { ...prev, ...patch };
+      setPageForm((formPrev) => {
+        try {
+          const parsed = JSON.parse(formPrev.contentText || '{}');
+          return {
+            ...formPrev,
+            contentText: JSON.stringify(
+              {
+                ...parsed,
+                heroShowreelUrl: next.heroShowreelUrl,
+                heroShowreelAlt: next.heroShowreelAlt,
+                aboutImage: next.aboutImage,
+                aboutImageAlt: next.aboutImageAlt,
+              },
+              null,
+              2
+            ),
+          };
+        } catch {
+          return formPrev;
+        }
+      });
+      return next;
+    });
+  };
+
+  const handleSelectBannerVideo = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validation = validateVideoFile(file);
+    if (!validation.valid) {
+      toast.error(validation.error);
+      return;
+    }
+
+    if (pendingBannerPreview) URL.revokeObjectURL(pendingBannerPreview);
+    setPendingBannerVideo(file);
+    setPendingBannerPreview(URL.createObjectURL(file));
+  };
+
+  const handleSelectAboutImage = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      toast.error(validation.error);
+      return;
+    }
+
+    if (pendingAboutPreview) URL.revokeObjectURL(pendingAboutPreview);
+    setPendingAboutImage(file);
+    setPendingAboutPreview(URL.createObjectURL(file));
+  };
+
+  const syncContactIntoJson = (patch) => {
+    setContactMedia((prev) => {
+      const next = { ...prev, ...patch };
+      setPageForm((formPrev) => {
+        try {
+          const parsed = JSON.parse(formPrev.contentText || '{}');
+          return {
+            ...formPrev,
+            contentText: JSON.stringify(
+              {
+                ...parsed,
+                headline: next.headline,
+                ctaLabel: next.ctaLabel,
+                ...(next.ctaUrl ? { ctaUrl: next.ctaUrl } : {}),
+                contactPrompt: next.contactPrompt,
+                officesPrompt: next.officesPrompt,
+                image: next.image,
+                imageAlt: next.imageAlt,
+              },
+              null,
+              2
+            ),
+          };
+        } catch {
+          return formPrev;
+        }
+      });
+      return next;
+    });
+  };
+
+  const handleSelectContactImage = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      toast.error(validation.error);
+      return;
+    }
+
+    if (pendingContactPreview) URL.revokeObjectURL(pendingContactPreview);
+    setPendingContactImage(file);
+    setPendingContactPreview(URL.createObjectURL(file));
+  };
 
   useEffect(() => {
     if (currentPage) {
       setSelectedPageKey(currentPage.pageKey);
       setRouteSlugError('');
+      clearPendingHomeMedia();
+      const c = currentPage.content || {};
+      setHomeMedia({
+        heroShowreelUrl: c.heroShowreelUrl || '',
+        heroShowreelAlt: c.heroShowreelAlt || '',
+        aboutImage: c.aboutImage || '',
+        aboutImageAlt: c.aboutImageAlt || '',
+      });
+      setContactMedia({
+        headline: c.headline || '',
+        ctaLabel: c.ctaLabel || '',
+        ctaUrl: c.ctaUrl || '',
+        contactPrompt: c.contactPrompt || '',
+        officesPrompt: c.officesPrompt || '',
+        image: c.image || '',
+        imageAlt: c.imageAlt || '',
+      });
       setPageForm({
         title: currentPage.title || '',
         slug: currentPage.slug || '',
@@ -95,6 +276,7 @@ export default function AdminWebsiteCmsPage() {
         contentText: JSON.stringify(currentPage.content || {}, null, 2),
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage]);
 
   useEffect(() => {
@@ -116,11 +298,6 @@ export default function AdminWebsiteCmsPage() {
           ? v.offices
           : [{ label: '', address: '' }],
       });
-    }
-
-    const navSetting = settings.find((s) => s.settingKey === 'navigation');
-    if (navSetting?.value?.links) {
-      setNavLinks(navSetting.value.links);
     }
   }, [settings]);
 
@@ -145,6 +322,45 @@ export default function AdminWebsiteCmsPage() {
       return;
     }
 
+    if (selectedPageKey === 'home') {
+      if (pendingBannerVideo && !homeMedia.heroShowreelAlt.trim()) {
+        toast.warning('Please provide alt text for the uploaded Banner Video.');
+        return;
+      }
+      if (pendingAboutImage && !homeMedia.aboutImageAlt.trim()) {
+        toast.warning('Please provide alt text for the uploaded About Us section image.');
+        return;
+      }
+
+      parsedContent.heroShowreelUrl = homeMedia.heroShowreelUrl;
+      if (homeMedia.aboutImage) {
+        parsedContent.aboutImage = homeMedia.aboutImage;
+      }
+      parsedContent.heroShowreelAlt = homeMedia.heroShowreelAlt.trim();
+      parsedContent.aboutImageAlt = homeMedia.aboutImageAlt.trim();
+    }
+
+    if (selectedPageKey === 'contact') {
+      if (pendingContactImage && !contactMedia.imageAlt.trim()) {
+        toast.warning('Please provide alt text for the uploaded Contact Us image.');
+        return;
+      }
+
+      parsedContent.headline = contactMedia.headline.trim();
+      parsedContent.ctaLabel = contactMedia.ctaLabel.trim();
+      if (contactMedia.ctaUrl.trim()) {
+        parsedContent.ctaUrl = contactMedia.ctaUrl.trim();
+      } else {
+        delete parsedContent.ctaUrl;
+      }
+      parsedContent.contactPrompt = contactMedia.contactPrompt.trim();
+      parsedContent.officesPrompt = contactMedia.officesPrompt.trim();
+      if (contactMedia.image) {
+        parsedContent.image = contactMedia.image;
+      }
+      parsedContent.imageAlt = contactMedia.imageAlt.trim();
+    }
+
     const action = await dispatch(
       saveCmsPage({
         pageKey: selectedPageKey,
@@ -156,71 +372,29 @@ export default function AdminWebsiteCmsPage() {
           seoTitle: pageForm.seoTitle.trim() || null,
           seoDescription: pageForm.seoDescription.trim() || null,
           content: parsedContent,
+          ...(selectedPageKey === 'home'
+            ? {
+                bannerVideo: pendingBannerVideo || undefined,
+                aboutImage: pendingAboutImage || undefined,
+                bannerVideoAlt: homeMedia.heroShowreelAlt.trim(),
+                aboutImageAlt: homeMedia.aboutImageAlt.trim(),
+              }
+            : {}),
+          ...(selectedPageKey === 'contact'
+            ? {
+                contactImage: pendingContactImage || undefined,
+                contactImageAlt: contactMedia.imageAlt.trim(),
+              }
+            : {}),
         },
       })
     );
 
     if (!action.error) {
+      clearPendingHomeMedia();
       toast.success(`Saved CMS page "${pageForm.title}".`);
     } else {
       toast.error(action.payload?.message || 'Failed to save CMS page.');
-    }
-  };
-
-  const handleCreateCustomPage = async (e) => {
-    e.preventDefault();
-
-    const keyCheck = validatePageKey(newPageKey);
-    if (!keyCheck.valid) {
-      setNewPageKeyError(keyCheck.error);
-      toast.warning(keyCheck.error);
-      return;
-    }
-    setNewPageKeyError('');
-
-    const slugCheck = validateRouteSlug(newPageSlug);
-    if (!slugCheck.valid) {
-      setNewPageSlugError(slugCheck.error);
-      toast.warning(slugCheck.error);
-      return;
-    }
-    setNewPageSlugError('');
-
-    const action = await dispatch(
-      saveCmsPage({
-        pageKey: keyCheck.value,
-        payload: {
-          title: newPageTitle.trim(),
-          slug: slugCheck.value,
-          theme: 'dark',
-          status: 'draft',
-          seoTitle: newPageTitle.trim(),
-          seoDescription: '',
-          content: { heading: newPageTitle.trim(), paragraphs: [] },
-        },
-      })
-    );
-    if (!action.error) {
-      setSelectedPageKey(keyCheck.value);
-      setNewPageModal(false);
-      setNewPageKey('');
-      setNewPageTitle('');
-      setNewPageSlug('');
-      toast.success('Custom CMS page created.');
-    } else {
-      toast.error(action.payload?.message || 'Failed to create CMS page.');
-    }
-  };
-
-  const handleConfirmDeletePage = async () => {
-    if (!deletePageTarget) return;
-    const action = await dispatch(deleteCmsPage(deletePageTarget));
-    if (!action.error) {
-      toast.success(`Deleted page "${deletePageTarget}".`);
-      setDeletePageTarget(null);
-      setSelectedPageKey('home');
-    } else {
-      toast.error(action.payload?.message || 'Failed to delete CMS page.');
     }
   };
 
@@ -259,48 +433,15 @@ export default function AdminWebsiteCmsPage() {
     }
   };
 
-  const handleSaveNavigation = async (e) => {
-    e.preventDefault();
-    const payload = {
-      label: 'Primary Navigation Links',
-      groupName: 'navigation',
-      value: {
-        links: navLinks.map((link, idx) => ({
-          label: link.label.trim(),
-          to: link.to.trim(),
-          sortOrder: Number(link.sortOrder) || idx + 1,
-          active: Boolean(link.active),
-        })),
-      },
-    };
-    const action = await dispatch(saveSiteSetting({ settingKey: 'navigation', payload }));
-    if (!action.error) {
-      toast.success('Navigation links updated.');
-    } else {
-      toast.error(action.payload?.message || 'Failed to update navigation links.');
-    }
-  };
-
   return (
     <div>
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Website CMS</h1>
           <p className="admin-page-subtitle">
-            Manage all website pages, SEO metadata, structured page content, navigation, and global brand settings.
+            Manage all website pages, SEO metadata, structured page content, and global brand settings.
           </p>
         </div>
-
-        {canEditPages && activeTab === 'pages' && (
-          <button
-            type="button"
-            onClick={() => setNewPageModal(true)}
-            className="admin-btn admin-btn-primary"
-          >
-            <Plus size={16} />
-            <span>New CMS Page</span>
-          </button>
-        )}
       </div>
 
       <div className="admin-tabs">
@@ -309,7 +450,7 @@ export default function AdminWebsiteCmsPage() {
           className={`admin-tab ${activeTab === 'pages' ? 'active' : ''}`}
           onClick={() => setActiveTab('pages')}
         >
-          Pages &amp; Sections ({pages.length})
+          Pages &amp; Sections ({visiblePages.length})
         </button>
         <button
           type="button"
@@ -318,13 +459,7 @@ export default function AdminWebsiteCmsPage() {
         >
           Global Site Info &amp; Socials
         </button>
-        <button
-          type="button"
-          className={`admin-tab ${activeTab === 'navigation' ? 'active' : ''}`}
-          onClick={() => setActiveTab('navigation')}
-        >
-          Navigation Menu
-        </button>
+
       </div>
 
       {activeTab === 'pages' && (
@@ -350,10 +485,10 @@ export default function AdminWebsiteCmsPage() {
               Website Pages
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {loading && pages.length === 0 ? (
+              {loading && visiblePages.length === 0 ? (
                 <div style={{ padding: 8, fontSize: 13 }}>Loading pages...</div>
               ) : (
-                pages.map((p) => (
+                visiblePages.map((p) => (
                   <button
                     key={p.pageKey}
                     type="button"
@@ -383,19 +518,6 @@ export default function AdminWebsiteCmsPage() {
                       Key: <code>{currentPage.pageKey}</code>
                     </span>
                   </div>
-                  {canEditSettings &&
-                    !['home', 'about', 'services', 'contact', 'manifesto'].includes(
-                      currentPage.pageKey
-                    ) && (
-                      <button
-                        type="button"
-                        onClick={() => setDeletePageTarget(currentPage.pageKey)}
-                        className="admin-btn admin-btn-danger admin-btn-sm"
-                      >
-                        <Trash2 size={13} />
-                        <span>Delete Page</span>
-                      </button>
-                    )}
                 </div>
 
                 <div className="admin-form-grid">
@@ -488,6 +610,441 @@ export default function AdminWebsiteCmsPage() {
                     />
                   </div>
 
+                  {currentPage.pageKey === 'home' && (
+                    <div className="admin-form-group full">
+                      <div
+                        style={{
+                          padding: 16,
+                          borderRadius: 12,
+                          border: '1px solid rgba(255, 252, 201, 0.14)',
+                          background: '#16161f',
+                        }}
+                      >
+                        <div style={{ marginBottom: 14 }}>
+                          <div style={{ fontWeight: 700, color: '#fff', fontSize: 15 }}>
+                            Home Page Media & Alt Text (Cloudinary)
+                          </div>
+                          <div style={{ fontSize: 12, color: 'rgba(255,252,201,0.6)', marginTop: 2 }}>
+                            Select a new Banner Video or About Us Image to preview locally; files upload to Cloudinary when you click Save Page Changes.
+                          </div>
+                        </div>
+
+                        <div className="admin-form-grid">
+                          {/* Banner Video Card */}
+                          <div
+                            style={{
+                              padding: 14,
+                              borderRadius: 10,
+                              border: '1px solid rgba(255, 252, 201, 0.1)',
+                              background: '#111118',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 12,
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                              <span className="admin-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                                <Video size={14} />
+                                <span>Banner Video (max 50 MB)</span>
+                              </span>
+                              {canEditPages && (
+                                <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer' }}>
+                                  <Upload size={13} />
+                                  <span>{pendingBannerVideo ? 'Change Video' : 'Upload Video'}</span>
+                                  <input
+                                    type="file"
+                                    hidden
+                                    accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
+                                    onChange={handleSelectBannerVideo}
+                                  />
+                                </label>
+                              )}
+                            </div>
+
+                            {pendingBannerVideo && (
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: '#fff229' }}>
+                                <span>
+                                  Selected: {pendingBannerVideo.name} ({formatFileSize(pendingBannerVideo.size)})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (pendingBannerPreview) URL.revokeObjectURL(pendingBannerPreview);
+                                    setPendingBannerVideo(null);
+                                    setPendingBannerPreview('');
+                                  }}
+                                  className="admin-btn admin-btn-secondary admin-btn-sm"
+                                >
+                                  Clear
+                                </button>
+                              </div>
+                            )}
+
+                            {pendingBannerPreview || homeMedia.heroShowreelUrl ? (
+                              <video
+                                key={pendingBannerPreview || homeMedia.heroShowreelUrl}
+                                src={pendingBannerPreview || homeMedia.heroShowreelUrl}
+                                controls
+                                muted
+                                playsInline
+                                style={{
+                                  width: '100%',
+                                  maxHeight: 200,
+                                  borderRadius: 8,
+                                  background: '#000',
+                                  border: '1px solid rgba(255,252,201,0.12)',
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  padding: 20,
+                                  textAlign: 'center',
+                                  fontSize: 12.5,
+                                  color: 'rgba(255,252,201,0.5)',
+                                  borderRadius: 8,
+                                  border: '1px dashed rgba(255,252,201,0.18)',
+                                }}
+                              >
+                                No banner video uploaded yet.
+                              </div>
+                            )}
+
+                            <div>
+                              <label className="admin-label" style={{ display: 'block', marginBottom: 6 }}>
+                                Banner Video Alt Text {pendingBannerVideo ? '*' : ''}
+                              </label>
+                              <input
+                                className="admin-input"
+                                disabled={!canEditPages}
+                                maxLength={255}
+                                placeholder="e.g., Grow More creative studio showreel video"
+                                value={homeMedia.heroShowreelAlt}
+                                onChange={(e) => syncHomeMediaIntoJson({ heroShowreelAlt: e.target.value })}
+                              />
+                            </div>
+                          </div>
+
+                          {/* About Us Image Card */}
+                          <div
+                            style={{
+                              padding: 14,
+                              borderRadius: 10,
+                              border: '1px solid rgba(255, 252, 201, 0.1)',
+                              background: '#111118',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 12,
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                              <span className="admin-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                                <ImageIcon size={14} />
+                                <span>About Us Image (max 5 MB)</span>
+                              </span>
+                              {canEditPages && (
+                                <label className="admin-btn admin-btn-secondary admin-btn-sm" style={{ cursor: 'pointer' }}>
+                                  <Upload size={13} />
+                                  <span>{pendingAboutImage ? 'Change Image' : 'Upload Image'}</span>
+                                  <input
+                                    type="file"
+                                    hidden
+                                    accept="image/jpeg,image/png,image/webp,image/avif"
+                                    onChange={handleSelectAboutImage}
+                                  />
+                                </label>
+                              )}
+                            </div>
+
+                            {pendingAboutImage && (
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, color: '#fff229' }}>
+                                <span>
+                                  Selected: {pendingAboutImage.name} ({formatFileSize(pendingAboutImage.size)})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (pendingAboutPreview) URL.revokeObjectURL(pendingAboutPreview);
+                                    setPendingAboutImage(null);
+                                    setPendingAboutPreview('');
+                                  }}
+                                  className="admin-btn admin-btn-secondary admin-btn-sm"
+                                >
+                                  Clear
+                                </button>
+                              </div>
+                            )}
+
+                            {pendingAboutPreview || homeMedia.aboutImage ? (
+                              <img
+                                src={pendingAboutPreview || homeMedia.aboutImage}
+                                alt={homeMedia.aboutImageAlt || 'About Us section preview'}
+                                style={{
+                                  width: '100%',
+                                  maxHeight: 200,
+                                  objectFit: 'contain',
+                                  borderRadius: 8,
+                                  background: '#09090d',
+                                  border: '1px solid rgba(255,252,201,0.12)',
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  padding: 20,
+                                  textAlign: 'center',
+                                  fontSize: 12.5,
+                                  color: 'rgba(255,252,201,0.5)',
+                                  borderRadius: 8,
+                                  border: '1px dashed rgba(255,252,201,0.18)',
+                                }}
+                              >
+                                Using default studio illustration. Upload an image to override it on Cloudinary.
+                              </div>
+                            )}
+
+                            <div>
+                              <label className="admin-label" style={{ display: 'block', marginBottom: 6 }}>
+                                About Us Image Alt Text {pendingAboutImage ? '*' : ''}
+                              </label>
+                              <input
+                                className="admin-input"
+                                disabled={!canEditPages}
+                                maxLength={255}
+                                placeholder="e.g., Grow More creative production studio team"
+                                value={homeMedia.aboutImageAlt}
+                                onChange={(e) => syncHomeMediaIntoJson({ aboutImageAlt: e.target.value })}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {currentPage.pageKey === 'contact' && (
+                    <div className="admin-form-group full">
+                      <div
+                        style={{
+                          padding: 16,
+                          borderRadius: 12,
+                          border: '1px solid rgba(255, 252, 201, 0.14)',
+                          background: '#16161f',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            flexWrap: 'wrap',
+                            marginBottom: 14,
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 700, color: '#fff', fontSize: 15 }}>
+                              Contact Us Page Content &amp; Image (Cloudinary)
+                            </div>
+                            <div style={{ fontSize: 12, color: 'rgba(255,252,201,0.6)', marginTop: 2 }}>
+                              Manage Contact page copy and upload the studio image to Cloudinary (converted to compressed WebP on Save).
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('site_info')}
+                            className="admin-btn admin-btn-secondary admin-btn-sm"
+                          >
+                            Edit Emails, Phones &amp; Offices
+                          </button>
+                        </div>
+
+                        <div className="admin-form-grid">
+                          <div className="admin-form-group full">
+                            <label className="admin-label">Headline</label>
+                            <textarea
+                              className="admin-textarea"
+                              style={{ minHeight: 74 }}
+                              disabled={!canEditPages}
+                              placeholder="Have an idea ready to grow? Let’s turn it into something unforgettable."
+                              value={contactMedia.headline}
+                              onChange={(e) => syncContactIntoJson({ headline: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label className="admin-label">CTA Button Label</label>
+                            <input
+                              className="admin-input"
+                              disabled={!canEditPages}
+                              placeholder="Get in touch"
+                              value={contactMedia.ctaLabel}
+                              onChange={(e) => syncContactIntoJson({ ctaLabel: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label className="admin-label">CTA Link URL (optional)</label>
+                            <input
+                              className="admin-input"
+                              disabled={!canEditPages}
+                              placeholder="Leave blank to use Typeform or primary email"
+                              value={contactMedia.ctaUrl}
+                              onChange={(e) => syncContactIntoJson({ ctaUrl: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label className="admin-label">Contact Section Prompt</label>
+                            <input
+                              className="admin-input"
+                              disabled={!canEditPages}
+                              placeholder="Got a project in mind? Reach out to us at:"
+                              value={contactMedia.contactPrompt}
+                              onChange={(e) => syncContactIntoJson({ contactPrompt: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label className="admin-label">Offices Section Prompt</label>
+                            <input
+                              className="admin-input"
+                              disabled={!canEditPages}
+                              placeholder="Want to visit our studio? Find us at:"
+                              value={contactMedia.officesPrompt}
+                              onChange={(e) => syncContactIntoJson({ officesPrompt: e.target.value })}
+                            />
+                          </div>
+
+                          <div className="admin-form-group full">
+                            <div
+                              style={{
+                                padding: 14,
+                                borderRadius: 10,
+                                border: '1px solid rgba(255, 252, 201, 0.1)',
+                                background: '#111118',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 12,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: 8,
+                                }}
+                              >
+                                <span
+                                  className="admin-label"
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                                >
+                                  <ImageIcon size={14} />
+                                  <span>Contact Section Image (max 5 MB, WebP compressed)</span>
+                                </span>
+                                {canEditPages && (
+                                  <label
+                                    className="admin-btn admin-btn-secondary admin-btn-sm"
+                                    style={{ cursor: 'pointer' }}
+                                  >
+                                    <Upload size={13} />
+                                    <span>
+                                      {pendingContactImage ? 'Change Image' : 'Upload Image'}
+                                    </span>
+                                    <input
+                                      type="file"
+                                      hidden
+                                      accept="image/jpeg,image/png,image/webp,image/avif"
+                                      onChange={handleSelectContactImage}
+                                    />
+                                  </label>
+                                )}
+                              </div>
+
+                              {pendingContactImage && (
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    fontSize: 12,
+                                    color: '#fff229',
+                                  }}
+                                >
+                                  <span>
+                                    Selected: {pendingContactImage.name} (
+                                    {formatFileSize(pendingContactImage.size)})
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (pendingContactPreview) {
+                                        URL.revokeObjectURL(pendingContactPreview);
+                                      }
+                                      setPendingContactImage(null);
+                                      setPendingContactPreview('');
+                                    }}
+                                    className="admin-btn admin-btn-secondary admin-btn-sm"
+                                  >
+                                    Clear
+                                  </button>
+                                </div>
+                              )}
+
+                              {pendingContactPreview || contactMedia.image ? (
+                                <img
+                                  src={pendingContactPreview || contactMedia.image}
+                                  alt={contactMedia.imageAlt || 'Contact Us preview'}
+                                  style={{
+                                    width: '100%',
+                                    maxHeight: 220,
+                                    objectFit: 'contain',
+                                    borderRadius: 8,
+                                    background: '#09090d',
+                                    border: '1px solid rgba(255,252,201,0.12)',
+                                  }}
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    padding: 20,
+                                    textAlign: 'center',
+                                    fontSize: 12.5,
+                                    color: 'rgba(255,252,201,0.5)',
+                                    borderRadius: 8,
+                                    border: '1px dashed rgba(255,252,201,0.18)',
+                                  }}
+                                >
+                                  No Contact Us image selected yet. Upload an image to store on Cloudinary.
+                                </div>
+                              )}
+
+                              <div>
+                                <label
+                                  className="admin-label"
+                                  style={{ display: 'block', marginBottom: 6 }}
+                                >
+                                  Contact Image Alt Text {pendingContactImage ? '*' : ''}
+                                </label>
+                                <input
+                                  className="admin-input"
+                                  disabled={!canEditPages}
+                                  maxLength={255}
+                                  placeholder="e.g., Grow More Jeddah creative studio space"
+                                  value={contactMedia.imageAlt}
+                                  onChange={(e) =>
+                                    syncContactIntoJson({ imageAlt: e.target.value })
+                                  }
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="admin-form-group full">
                     <label className="admin-label">
                       Structured Page Sections Content (JSON)
@@ -497,19 +1054,57 @@ export default function AdminWebsiteCmsPage() {
                       style={{ minHeight: 320 }}
                       disabled={!canEditPages}
                       value={pageForm.contentText}
-                      onChange={(e) =>
-                        setPageForm({ ...pageForm, contentText: e.target.value })
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPageForm({ ...pageForm, contentText: val });
+                        if (selectedPageKey === 'home') {
+                          try {
+                            const parsed = JSON.parse(val);
+                            setHomeMedia({
+                              heroShowreelUrl: parsed.heroShowreelUrl || '',
+                              heroShowreelAlt: parsed.heroShowreelAlt || '',
+                              aboutImage: parsed.aboutImage || '',
+                              aboutImageAlt: parsed.aboutImageAlt || '',
+                            });
+                          } catch {
+                            // Wait for valid JSON syntax
+                          }
+                        } else if (selectedPageKey === 'contact') {
+                          try {
+                            const parsed = JSON.parse(val);
+                            setContactMedia({
+                              headline: parsed.headline || '',
+                              ctaLabel: parsed.ctaLabel || '',
+                              ctaUrl: parsed.ctaUrl || '',
+                              contactPrompt: parsed.contactPrompt || '',
+                              officesPrompt: parsed.officesPrompt || '',
+                              image: parsed.image || '',
+                              imageAlt: parsed.imageAlt || '',
+                            });
+                          } catch {
+                            // Wait for valid JSON syntax
+                          }
+                        }
+                      }}
                     />
                   </div>
                 </div>
 
                 {canEditPages && (
                   <div className="admin-actions-row" style={{ justifyContent: 'flex-end' }}>
-                    <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                      <Save size={15} />
-                      <span>{saving ? 'Saving...' : 'Save Page Changes'}</span>
-                    </button>
+                    <AdminSaveButton
+                      saving={saving}
+                      hasMedia={
+                        (selectedPageKey === 'home' &&
+                          Boolean(pendingBannerVideo || pendingAboutImage)) ||
+                        (selectedPageKey === 'contact' && Boolean(pendingContactImage))
+                      }
+                      icon={<Save size={15} />}
+                      idleLabel="Save Page Changes"
+                      savingLabel="Saving..."
+                      uploadLabel="Uploading..."
+                      processingLabel="Processing & Saving..."
+                    />
                   </div>
                 )}
               </form>
@@ -678,10 +1273,12 @@ export default function AdminWebsiteCmsPage() {
 
             {canEditSettings ? (
               <div className="admin-actions-row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                  <Save size={15} />
-                  <span>{saving ? 'Saving...' : 'Save Global Settings'}</span>
-                </button>
+                <AdminSaveButton
+                  saving={saving}
+                  icon={<Save size={15} />}
+                  idleLabel="Save Global Settings"
+                  savingLabel="Saving..."
+                />
               </div>
             ) : (
               <p style={{ marginTop: 12, fontSize: 13, color: 'rgba(255, 242, 41, 0.85)' }}>
@@ -691,208 +1288,6 @@ export default function AdminWebsiteCmsPage() {
           </form>
         </div>
       )}
-
-      {activeTab === 'navigation' && (
-        <div className="admin-card">
-          <form onSubmit={handleSaveNavigation}>
-            <div className="admin-actions-row" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 16, color: '#fff' }}>Overlay &amp; Menu Links</h3>
-              {canEditSettings && (
-                <button
-                  type="button"
-                  className="admin-btn admin-btn-secondary admin-btn-sm"
-                  onClick={() =>
-                    setNavLinks([
-                      ...navLinks,
-                      { label: '', to: '/', sortOrder: navLinks.length + 1, active: true },
-                    ])
-                  }
-                >
-                  <Plus size={14} />
-                  <span>Add Link</span>
-                </button>
-              )}
-            </div>
-
-            {navLinks.map((link, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '2fr 2fr 90px auto auto',
-                  gap: 10,
-                  alignItems: 'center',
-                  marginBottom: 10,
-                }}
-              >
-                <input
-                  className="admin-input"
-                  disabled={!canEditSettings}
-                  placeholder="Label"
-                  value={link.label}
-                  onChange={(e) => {
-                    const next = [...navLinks];
-                    next[idx] = { ...next[idx], label: e.target.value };
-                    setNavLinks(next);
-                  }}
-                />
-                <input
-                  className="admin-input"
-                  disabled={!canEditSettings}
-                  placeholder="/route"
-                  value={link.to}
-                  onChange={(e) => {
-                    const next = [...navLinks];
-                    next[idx] = { ...next[idx], to: e.target.value };
-                    setNavLinks(next);
-                  }}
-                />
-                <input
-                  type="number"
-                  className="admin-input"
-                  disabled={!canEditSettings}
-                  value={link.sortOrder}
-                  onChange={(e) => {
-                    const next = [...navLinks];
-                    next[idx] = { ...next[idx], sortOrder: e.target.value };
-                    setNavLinks(next);
-                  }}
-                />
-                <label className="admin-checkbox-row">
-                  <input
-                    type="checkbox"
-                    disabled={!canEditSettings}
-                    checked={Boolean(link.active)}
-                    onChange={(e) => {
-                      const next = [...navLinks];
-                      next[idx] = { ...next[idx], active: e.target.checked };
-                      setNavLinks(next);
-                    }}
-                  />
-                  <span>Active</span>
-                </label>
-                {canEditSettings && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn-danger admin-btn-sm"
-                    onClick={() => setNavLinks(navLinks.filter((_, i) => i !== idx))}
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                )}
-              </div>
-            ))}
-
-            {canEditSettings && (
-              <div className="admin-actions-row" style={{ justifyContent: 'flex-end', marginTop: 14 }}>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                  <Save size={15} />
-                  <span>{saving ? 'Saving...' : 'Save Navigation Menu'}</span>
-                </button>
-              </div>
-            )}
-          </form>
-        </div>
-      )}
-
-      {newPageModal && (
-        <div className="admin-modal-backdrop">
-          <div className="admin-modal" style={{ maxWidth: 480 }}>
-            <div className="admin-modal-header">
-              <h2 className="admin-modal-title">Create Custom CMS Page</h2>
-              <button
-                type="button"
-                onClick={() => setNewPageModal(false)}
-                className="admin-btn admin-btn-secondary admin-btn-sm"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <form onSubmit={handleCreateCustomPage}>
-              <div className="admin-form-group">
-                <label className="admin-label">Page Key *</label>
-                <input
-                  className="admin-input"
-                  required
-                  placeholder="e.g., press_kit"
-                  value={newPageKey}
-                  onChange={(e) => {
-                    const moderated = moderatePageKeyInput(e.target.value);
-                    setNewPageKey(moderated);
-                    if (newPageKeyError) {
-                      const check = validatePageKey(moderated);
-                      setNewPageKeyError(check.valid ? '' : check.error);
-                    }
-                  }}
-                  style={newPageKeyError ? { borderColor: '#ff8b91' } : undefined}
-                />
-                {newPageKeyError && (
-                  <span style={{ fontSize: 12, color: '#ff8b91' }}>{newPageKeyError}</span>
-                )}
-              </div>
-              <div className="admin-form-group">
-                <label className="admin-label">Page Title *</label>
-                <input
-                  className="admin-input"
-                  required
-                  placeholder="Press Kit"
-                  value={newPageTitle}
-                  onChange={(e) => setNewPageTitle(e.target.value)}
-                />
-              </div>
-              <div className="admin-form-group">
-                <label className="admin-label">Route Slug *</label>
-                <input
-                  className="admin-input"
-                  required
-                  placeholder="/press-kit"
-                  value={newPageSlug}
-                  onChange={(e) => {
-                    const moderated = moderateRouteSlugInput(e.target.value);
-                    setNewPageSlug(moderated);
-                    if (newPageSlugError) {
-                      const check = validateRouteSlug(moderated);
-                      setNewPageSlugError(check.valid ? '' : check.error);
-                    }
-                  }}
-                  onBlur={() => {
-                    const finalized = finalizeRouteSlug(newPageSlug);
-                    setNewPageSlug(finalized);
-                    const check = validateRouteSlug(finalized);
-                    setNewPageSlugError(check.valid ? '' : check.error);
-                  }}
-                  style={newPageSlugError ? { borderColor: '#ff8b91' } : undefined}
-                />
-                {newPageSlugError && (
-                  <span style={{ fontSize: 12, color: '#ff8b91' }}>{newPageSlugError}</span>
-                )}
-              </div>
-              <div className="admin-actions-row" style={{ justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  onClick={() => setNewPageModal(false)}
-                  className="admin-btn admin-btn-secondary"
-                >
-                  Cancel
-                </button>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                  Create Page
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      <ConfirmDeleteModal
-        isOpen={Boolean(deletePageTarget)}
-        title="Delete CMS Page"
-        itemName={deletePageTarget}
-        description="This custom CMS page and its stored content sections will be permanently removed."
-        confirmLabel="Delete Page"
-        loading={saving}
-        onConfirm={handleConfirmDeletePage}
-        onCancel={() => setDeletePageTarget(null)}
-      />
     </div>
   );
 }

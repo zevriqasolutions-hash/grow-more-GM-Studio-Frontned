@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
+import AdminSaveButton from '../../components/admin/AdminSaveButton';
 import {
   changeAdminPassword,
   clearAuthError,
@@ -123,14 +124,12 @@ export default function AdminSecurityPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={passwordLoading}
-              className="admin-btn admin-btn-primary"
-            >
-              <KeyRound size={15} />
-              <span>{passwordLoading ? 'Updating...' : 'Update Password'}</span>
-            </button>
+            <AdminSaveButton
+              saving={passwordLoading}
+              icon={<KeyRound size={15} />}
+              idleLabel="Update Password"
+              savingLabel="Updating..."
+            />
           </form>
         </div>
       </div>

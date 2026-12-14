@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
           </div>
           <h3 style={{ margin: '14px 0 6px', fontSize: 16, color: '#fff' }}>Website CMS</h3>
           <p style={{ fontSize: 13, color: 'rgba(255,252,201,0.65)', lineHeight: 1.45 }}>
-            Edit Home, About, Services, Contact, Manifesto, navigation, and global settings.
+            Edit Home, About, Services, Contact, and global settings.
           </p>
         </Link>
       </div>

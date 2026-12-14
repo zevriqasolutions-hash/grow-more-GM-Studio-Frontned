@@ -41,9 +41,17 @@ export default function ContactPage() {
   const contactPrompt = content.contactPrompt || CONTACT_PAGE.contactPrompt;
   const officesPrompt = content.officesPrompt || CONTACT_PAGE.officesPrompt;
   const image = content.image || CONTACT_PAGE.image;
+  const imageAlt = content.imageAlt || 'Grow More Studio';
+  const customCtaUrl = content.ctaUrl || '';
 
-  const ctaHref = isActiveUrl(typeformUrl)
-    ? typeformUrl
+  const effectiveCtaUrl = isActiveUrl(customCtaUrl)
+    ? customCtaUrl
+    : isActiveUrl(typeformUrl)
+      ? typeformUrl
+      : '';
+
+  const ctaHref = effectiveCtaUrl
+    ? effectiveCtaUrl
     : emails[0]
       ? `mailto:${emails[0]}`
       : '#';
@@ -67,8 +75,8 @@ export default function ContactPage() {
           </p>
           <a
             className="link-w-arrow"
-            target={isActiveUrl(typeformUrl) ? '_blank' : undefined}
-            rel={isActiveUrl(typeformUrl) ? 'noreferrer' : undefined}
+            target={effectiveCtaUrl ? '_blank' : undefined}
+            rel={effectiveCtaUrl ? 'noreferrer' : undefined}
             href={ctaHref}
           >
             <span className="forced-condensed" style={{ display: 'block' }}>
@@ -137,7 +145,7 @@ export default function ContactPage() {
             <div style={{ position: 'relative', minHeight: '360px' }}>
               <img
                 src={image}
-                alt="Grow More Studio"
+                alt={imageAlt}
                 style={{
                   width: '100%',
                   height: '100%',

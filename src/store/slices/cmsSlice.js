@@ -31,12 +31,55 @@ export const fetchCmsPages = createAsyncThunk(
   }
 );
 
+function buildCmsPageRequestBody(payload) {
+  const { bannerVideo, aboutImage, contactImage, ...fields } = payload;
+  if (!bannerVideo && !aboutImage && !contactImage) {
+    return fields;
+  }
+
+  const formData = new FormData();
+  formData.append('title', fields.title || '');
+  formData.append('slug', fields.slug || '/');
+  formData.append('theme', fields.theme || 'dark');
+  formData.append('status', fields.status || 'published');
+  if (fields.seoTitle !== undefined && fields.seoTitle !== null) {
+    formData.append('seoTitle', fields.seoTitle);
+  }
+  if (fields.seoDescription !== undefined && fields.seoDescription !== null) {
+    formData.append('seoDescription', fields.seoDescription);
+  }
+  formData.append('content', JSON.stringify(fields.content || {}));
+  if (fields.bannerVideoAlt !== undefined) {
+    formData.append('bannerVideoAlt', fields.bannerVideoAlt || '');
+  }
+  if (fields.aboutImageAlt !== undefined) {
+    formData.append('aboutImageAlt', fields.aboutImageAlt || '');
+  }
+  if (fields.contactImageAlt !== undefined) {
+    formData.append('contactImageAlt', fields.contactImageAlt || '');
+  }
+  if (bannerVideo) {
+    formData.append('bannerVideo', bannerVideo);
+  }
+  if (aboutImage) {
+    formData.append('aboutImage', aboutImage);
+  }
+  if (contactImage) {
+    formData.append('contactImage', contactImage);
+  }
+  return formData;
+}
+
 export const saveCmsPage = createAsyncThunk(
   'cms/saveCmsPage',
   async ({ pageKey, payload }, thunkApi) => {
     try {
       const response = await reduxApiRequest(
-        { method: 'PUT', path: `/api/v1/cms/pages/${pageKey}`, body: payload },
+        {
+          method: 'PUT',
+          path: `/api/v1/cms/pages/${pageKey}`,
+          body: buildCmsPageRequestBody(payload),
+        },
         thunkApi
       );
       return response.data.page;

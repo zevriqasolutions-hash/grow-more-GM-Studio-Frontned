@@ -17,6 +17,12 @@ export const fetchPublicSiteData = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue(extractApiError(error));
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const site = getState()?.publicCatalog?.site;
+      return !site?.loading && !site?.loaded && !site?.error;
+    },
   }
 );
 
@@ -36,6 +42,12 @@ export const fetchPublicHomeData = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue(extractApiError(error));
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const home = getState()?.publicCatalog?.home;
+      return !home?.loading && !home?.loaded && !home?.error;
+    },
   }
 );
 
@@ -55,6 +67,12 @@ export const fetchPublicCmsPage = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue({ pageKey, ...extractApiError(error) });
     }
+  },
+  {
+    condition: (pageKey, { getState }) => {
+      const entry = getState()?.publicCatalog?.pagesByKey?.[pageKey];
+      return !entry?.loading && !entry?.loaded && !entry?.error;
+    },
   }
 );
 
@@ -74,6 +92,12 @@ export const fetchPublicCategoryBySlug = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue({ slug, ...extractApiError(error) });
     }
+  },
+  {
+    condition: (slug, { getState }) => {
+      const entry = getState()?.publicCatalog?.byCategorySlug?.[slug];
+      return !entry?.loading && !entry?.loaded && !entry?.error;
+    },
   }
 );
 
@@ -93,6 +117,13 @@ export const fetchPublicItemBySlug = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue({ slug, ...extractApiError(error) });
     }
+  },
+  {
+    condition: (slug, { getState }) => {
+      const detail = getState()?.publicCatalog?.itemDetail;
+      if (detail?.slug !== slug) return true;
+      return !detail?.loading && !detail?.item && !detail?.error;
+    },
   }
 );
 
@@ -206,6 +237,7 @@ const publicCatalogSlice = createSlice({
           subcategories: subcategories || [],
           uncategorizedItems: uncategorizedItems || [],
           loading: false,
+          loaded: true,
           error: null,
         };
       })
@@ -218,6 +250,7 @@ const publicCatalogSlice = createSlice({
             uncategorizedItems: [],
           }),
           loading: false,
+          loaded: false,
           error: action.payload?.message || 'Failed to load category data',
         };
       })
@@ -247,7 +280,34 @@ const publicCatalogSlice = createSlice({
           loading: false,
           error: action.payload?.message || 'Item not found',
         };
-      });
+      })
+      .addMatcher(
+        (action) =>
+          action.type.endsWith('/fulfilled') &&
+          (action.type.startsWith('cms/save') ||
+            action.type.startsWith('cms/delete') ||
+            action.type.startsWith('contentItems/create') ||
+            action.type.startsWith('contentItems/update') ||
+            action.type.startsWith('contentItems/delete') ||
+            action.type.startsWith('subcategories/create') ||
+            action.type.startsWith('subcategories/update') ||
+            action.type.startsWith('subcategories/delete')),
+        (state) => {
+          state.site.loaded = false;
+          state.site.error = null;
+          state.home.loaded = false;
+          state.home.error = null;
+          state.pagesByKey = {};
+          state.byCategorySlug = {};
+          state.itemDetail = {
+            slug: null,
+            item: null,
+            nextItem: null,
+            loading: false,
+            error: null,
+          };
+        }
+      );
   },
 });
 

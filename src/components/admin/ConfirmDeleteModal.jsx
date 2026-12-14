@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
+import AdminSaveButton from './AdminSaveButton';
 
 export default function ConfirmDeleteModal({
   isOpen,
@@ -103,14 +104,14 @@ export default function ConfirmDeleteModal({
           >
             Cancel
           </button>
-          <button
+          <AdminSaveButton
             type="button"
-            disabled={loading}
+            saving={loading}
             onClick={onConfirm}
+            idleLabel={confirmLabel}
+            savingLabel="Deleting..."
             className="admin-btn admin-btn-danger"
-          >
-            {loading ? 'Deleting...' : confirmLabel}
-          </button>
+          />
         </div>
       </div>
     </div>

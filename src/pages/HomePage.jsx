@@ -26,9 +26,11 @@ export default function HomePage() {
 
   const content = page?.content || {};
   const heroShowreelUrl = content.heroShowreelUrl || SITE_INFO.heroShowreel;
+  const heroShowreelAlt = content.heroShowreelAlt || 'Grow More featured showreel banner video';
   const aboutHeading = content.aboutHeading || HOME_ABOUT.heading;
   const aboutParagraphs = normalizeParagraphs(content.aboutParagraphs, HOME_ABOUT.paragraphs);
   const aboutImage = content.aboutImage || HOME_ABOUT.image;
+  const aboutImageAlt = content.aboutImageAlt || 'Grow More studio';
   const ctaLabel = content.ctaLabel !== undefined ? content.ctaLabel : HOME_ABOUT.ctaLabel;
   const ctaTo = content.ctaTo !== undefined ? content.ctaTo : HOME_ABOUT.ctaTo;
   const themeClass = getThemeClass(page?.theme, 'dark');
@@ -49,6 +51,8 @@ export default function HomePage() {
               muted
               playsInline
               loop
+              aria-label={heroShowreelAlt}
+              title={heroShowreelAlt}
               src={heroShowreelUrl}
             />
           </div>
@@ -199,7 +203,7 @@ export default function HomePage() {
           <div className="about-section-media">
             <img
               src={aboutImage}
-              alt="Grow More studio"
+              alt={aboutImageAlt}
               className="about-section-photo"
             />
           </div>

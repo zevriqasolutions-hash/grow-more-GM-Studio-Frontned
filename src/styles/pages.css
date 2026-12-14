@@ -694,7 +694,7 @@
 }
 
 /* ============================================================
-   FILM DETAIL & MANIFESTO
+   FILM DETAIL
    ============================================================ */
 .film-detail-wrap {
   padding-top: 70px;
@@ -804,35 +804,6 @@
 
 .next-film:hover img {
   transform: scale(1.02);
-}
-
-.post-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-}
-
-.post-content-wrapper img,
-.post-content-wrapper video {
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-}
-
-@media screen and (min-width: 768px) {
-
-  .post-content-wrapper img,
-  .post-content-wrapper video {
-    border-radius: 12px;
-  }
-}
-
-@media screen and (min-width: 1024px) {
-
-  .post-content-wrapper img,
-  .post-content-wrapper video {
-    border-radius: 20px;
-  }
 }
 
 /* ============================================================
@@ -1053,19 +1024,6 @@
   .services-stamp {
     bottom: -80px;
     width: 240px;
-  }
-}
-
-.manifesto-body-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 30px;
-}
-
-@media screen and (min-width: 1024px) {
-  .manifesto-body-grid {
-    grid-template-columns: 4fr 8fr;
-    gap: 40px;
   }
 }
 

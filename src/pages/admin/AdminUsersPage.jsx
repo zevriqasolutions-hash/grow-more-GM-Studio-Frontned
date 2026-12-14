@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Edit2, Plus, Search, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
+import AdminSaveButton from '../../components/admin/AdminSaveButton';
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal';
 import {
   clearAdminsError,
@@ -388,14 +389,17 @@ export default function AdminUsersPage() {
               <div className="admin-actions-row" style={{ justifyContent: 'flex-end', marginTop: 12 }}>
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => setModalOpen(false)}
                   className="admin-btn admin-btn-secondary"
                 >
                   Cancel
                 </button>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
-                  {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Admin'}
-                </button>
+                <AdminSaveButton
+                  saving={saving}
+                  idleLabel={editingId ? 'Save Changes' : 'Create Admin'}
+                  savingLabel="Saving..."
+                />
               </div>
             </form>
           </div>
